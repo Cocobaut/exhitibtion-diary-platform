@@ -402,6 +402,7 @@ Docker Compose đọc file `.env` ở thư mục gốc. Mẫu cho dev nằm ở 
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Khi dùng SMTP | Máy chủ gửi email, ví dụ Gmail với App password |
 | `EMAILS_FROM_EMAIL`, `EMAILS_FROM_NAME` | Khi dùng SMTP | Địa chỉ và tên người gửi |
 | `FRONTEND_PORT`, `BACKEND_PORT` | Không | Cổng khi chạy dev, mặc định 3000 và 8000 |
+| `DEV_BIND_HOST` | Không | Địa chỉ mở cổng frontend và backend khi chạy dev, mặc định `127.0.0.1` (chỉ máy này). Đặt `0.0.0.0` để thử từ điện thoại cùng mạng, chỉ dùng trong mạng tin cậy |
 
 API key của nhà cung cấp AI không đặt trong biến môi trường. Owner nhập key trên trang Owner, và hệ thống lưu key ở dạng đã mã hoá.
 
