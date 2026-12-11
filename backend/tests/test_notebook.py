@@ -180,7 +180,16 @@ async def run_tests():
             assert len(items_mb) == 1
             assert items_mb[0]["source"] == "mailbox"
             assert items_mb[0]["category"] == "Can đảm"
+            # Lời nhắn Hòm thư do ban quản trị soạn sẵn hai thứ tiếng: trả đủ để giao diện tự chọn ngôn ngữ
+            assert items_mb[0]["content_vi"] == "Can đảm là vẫn bước tiếp dù tay còn run."
+            assert items_mb[0]["content_en"] == "Courage is continuing even when trembling."
+            assert items_mb[0]["category_key"] == "COURAGE"
+            assert items_mb[0]["author"] == "Ban quản trị bảo tàng"
             print("✓ Test 3: Lọc nguồn mailbox trả về đúng danh sách thông điệp hòm thư")
+
+            # Test 3b: tìm bằng từ tiếng Anh vẫn ra lời nhắn Hòm thư
+            res_mb_en = await client.get("/api/v1/notebook?search=trembling", headers={"Authorization": f"Bearer {token}"})
+            assert [i["source"] for i in res_mb_en.json()["data"]["items"]] == ["mailbox"]
 
             # Test 4: Lọc theo source=lantern
             res_lt = await client.get("/api/v1/notebook?source=lantern", headers={"Authorization": f"Bearer {token}"})

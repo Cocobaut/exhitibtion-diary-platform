@@ -31,6 +31,8 @@ function getSourceIcon(item) {
   return 'r2';
 }
 
+const MAILBOX_CATEGORY_EN = { HEALING: 'Healing', COURAGE: 'Courage', PERSPECTIVE: 'Perspective' };
+
 export function NotebookPage({
   notebookItems = [],
   onRemoveItem,
@@ -93,8 +95,12 @@ export function NotebookPage({
         const mapped = data.items.map((it) => ({
           id: it.id,
           source: it.source,
-          sourceLabel: it.source_label || (
-            it.source === 'mailbox' ? (language === 'en' ? 'Mailbox' : 'Hòm thư') :
+          // Nhãn từ backend là tiếng Việt, giao diện tiếng Anh tự dựng nhãn theo nguồn
+          sourceLabel: (language !== 'en' && it.source_label) || (
+            it.source === 'mailbox'
+              ? (language === 'en'
+                  ? ['Mailbox', MAILBOX_CATEGORY_EN[it.category_key]].filter(Boolean).join(' · ')
+                  : 'Hòm thư') :
             it.source === 'room1' ? (language === 'en' ? 'Artwork · Room 1' : 'Tác phẩm · Phòng 1') :
             it.source === 'room3' ? (language === 'en' ? 'Wish Leaf · Room 3' : 'Chiếc lá nguyện ước · Phòng 3') :
             (language === 'en' ? 'Landed lantern · Room 2' : 'Lồng đèn hạ xuống · Phòng 2')
@@ -111,7 +117,9 @@ export function NotebookPage({
           content: it.content,
           content_vi: it.content_vi,
           content_en: it.content_en,
-          author: it.author || (language === 'en' ? 'Stranger' : 'Người lạ'),
+          author: it.source === 'mailbox'
+            ? (language === 'en' ? 'Museum team' : (it.author || 'Ban quản trị bảo tàng'))
+            : (it.author || (language === 'en' ? 'Stranger' : 'Người lạ')),
           category: it.category,
           symbol: it.symbol || 'heart',
           savedAt: formatSavedAt(it.saved_at, language),
@@ -480,7 +488,7 @@ export function NotebookPage({
                       <button
                         type="button"
                         className="btn ghost sm"
-                        title="Bỏ lưu khỏi sổ tay"
+                        title={language === 'en' ? 'Remove from notebook' : 'Bỏ lưu khỏi sổ tay'}
                         onClick={(e) => handleRemove(e, item)}
                         style={{
                           color: 'var(--ink2)',
@@ -491,7 +499,7 @@ export function NotebookPage({
                           cursor: 'pointer',
                         }}
                       >
-                        <Icon name="x" size={14} /> Bỏ lưu
+                        <Icon name="x" size={14} /> {language === 'en' ? 'Unsave' : 'Bỏ lưu'}
                       </button>
                     </div>
                   </div>
