@@ -3,20 +3,13 @@ import { Icon } from '../../components/common/Icons';
 import { ReactionButton } from '../../components/common/Reactions';
 import { SingleLantern } from './LanternSky';
 import { room2Service } from '../../services/room2Service';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage, useTranslationToggle } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage, useTranslationToggle } from '../../context/useLanguage';
 import { TranslationToggle } from '../../components/common/TranslationToggle';
 import { HighlightText } from '../../components/common/HighlightText';
+import { useLatest } from '../../hooks/useLatest';
 
-// Hiển thị ngày hạ cánh theo giờ máy người xem
-const formatUnlockDate = (value, lang) => {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return lang === 'en' ? 'its landing date' : 'ngày hạ cánh';
-  return d.toLocaleString(lang === 'en' ? 'en-GB' : 'vi-VN', {
-    hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric',
-  });
-};
 
 export function LanternLandedModal({
   isOpen,
@@ -35,7 +28,6 @@ export function LanternLandedModal({
   const [isSaved, setIsSaved] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   // Ngày hạ cánh khi thư còn khoá với người xem (server không trả nội dung trước ngày này)
-  const [lockedUntil, setLockedUntil] = useState(null);
   const [saveLoading, setSaveLoading] = useState(false);
   // Lỗi khi lưu: hiện tạm trên nút thay vì giả vờ đã lưu trong máy
   const [saveError, setSaveError] = useState('');
@@ -55,12 +47,14 @@ export function LanternLandedModal({
     typeof val === 'string' &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
 
+  // Đổi ngôn ngữ không được gọi lại API mở thư, chỉ cần chữ dự phòng theo ngôn ngữ lúc mở
+  const languageRef = useLatest(language);
   useEffect(() => {
     if (!isOpen || !letterData) return;
 
     let isMounted = true;
+    const language = languageRef.current;
     setLetter(letterData);
-    setLockedUntil(letterData.can_read === false ? (letterData.target_date || 'unknown') : null);
     setIsSaved(Boolean(letterData.is_saved));
     setCurrentReaction(letterData.my_reaction || letterData.user_reaction || null);
 
@@ -107,7 +101,6 @@ export function LanternLandedModal({
         .catch((err) => {
           if (!isMounted) return;
           if (err?.errorCode === 'LANTERN_LOCKED') {
-            setLockedUntil(err?.data?.target_date || letterData.target_date || 'unknown');
             if (letterData.isMine || letterData.is_mine || letterData.content) {
               setLetter((prev) => ({ ...prev, ...letterData, isMine: true }));
             }
@@ -123,7 +116,7 @@ export function LanternLandedModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, letterData]);
+  }, [isOpen, letterData, languageRef]);
 
   if (!isOpen) return null;
 

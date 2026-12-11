@@ -1,5 +1,6 @@
 import React from 'react';
-import { useLanguage } from '../../context/LanguageContext';
+import { Icon } from '../common/Icons';
+import { useLanguage } from '../../context/useLanguage';
 
 export function AiModerationModal({ isOpen, onClose, data, onAccept }) {
   const { language } = useLanguage();
@@ -52,7 +53,7 @@ export function AiModerationModal({ isOpen, onClose, data, onAccept }) {
       >
         {/* Close Button */}
         <span className="x" onClick={onClose} role="button" tabIndex={0}>
-          &times;
+          <Icon name="x" size={22} />
         </span>
 
         {/* Modal Title (Pinned Header) */}

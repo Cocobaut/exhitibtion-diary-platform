@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { LanguageProvider } from './context/LanguageContext';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { useTheme } from './context/useTheme';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 import { GuestGuardProvider } from './context/GuestGuardContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
@@ -22,7 +24,7 @@ import { LoginPage } from './pages/Auth/LoginPage';
 import { ProfilePage } from './pages/Profile/ProfilePage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
-export const ROUTE_PATH_MAP = {
+const ROUTE_PATH_MAP = {
   home: '/',
   r1: '/rooms/1',
   r2: '/rooms/2',
@@ -35,7 +37,7 @@ export const ROUTE_PATH_MAP = {
   login: '/login',
 };
 
-export const pathToRoute = (pathname) => {
+const pathToRoute = (pathname) => {
   if (!pathname || pathname === '' || pathname === '/') return 'home';
   const clean = pathname.toLowerCase().replace(/\/+$/, '');
   if (!clean || clean === '') return 'home';
@@ -98,7 +100,7 @@ const urlForRoute = (route) => {
 };
 
 function MainApp() {
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
   const { user, isAdmin, isOwner, isGuest, login } = useAuth();
   // Tải lại trang thì giữ phiên đăng nhập và trang đang xem; chưa đăng nhập thì vào trang đăng nhập
   const [currentRoute, setCurrentRoute] = useState(() => {

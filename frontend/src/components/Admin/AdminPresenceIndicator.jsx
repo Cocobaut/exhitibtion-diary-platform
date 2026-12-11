@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { adminStudioService } from '../../services/adminStudioService';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function AdminPresenceIndicator() {
   const { language, t } = useLanguage();
@@ -15,7 +15,7 @@ export function AdminPresenceIndicator() {
       if (data && Array.isArray(data.admins)) {
         setPresenceData(data);
       }
-    } catch (err) {
+    } catch {
       // ignore transient network errors
     }
   }, []);
@@ -76,6 +76,8 @@ export function AdminPresenceIndicator() {
           cursor: 'pointer',
           fontSize: '12.5px',
           fontWeight: 600,
+          whiteSpace: 'nowrap',
+          flexShrink: 0,
           backdropFilter: 'blur(8px)',
           transition: 'all 0.2s ease',
         }}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function ArtworkPreparedModal({ isOpen, onClose, onViewMyArtworks }) {
   const { language } = useLanguage();

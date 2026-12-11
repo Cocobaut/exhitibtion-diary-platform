@@ -1,7 +1,7 @@
 import React from 'react';
-import { useTheme } from '../../context/ThemeContext';
-import { useLanguage } from '../../context/LanguageContext';
-import { THEMES } from '../../data/mockData';
+import { useTheme } from '../../context/useTheme';
+import { useLanguage } from '../../context/useLanguage';
+import { THEMES } from '../../data/constants';
 import { Icon } from '../common/Icons';
 import { userService } from '../../services/userService';
 

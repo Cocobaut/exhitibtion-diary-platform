@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AccountSettingsModal } from './AccountSettingsModal';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { TopNav } from '../../components/layout/TopNav';
 
 export function ProfilePage({ onNavigate, onOpenNotifications, onOpenThemeModal }) {

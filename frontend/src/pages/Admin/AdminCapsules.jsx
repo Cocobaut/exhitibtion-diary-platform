@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Icon } from '../../components/common/Icons';
 import { adminCapsuleService } from '../../services/adminCapsuleService';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
+import { CustomFilterDropdown } from '../../components/common/CustomFilterDropdown';
 
 export function AdminCapsules({ triggerToast, onCapsulesUpdated }) {
-  const { t, language, localize } = useLanguage();
+  const { language } = useLanguage();
   const [capsules, setCapsules] = useState([]);
   const [categoriesSummary, setCategoriesSummary] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -384,7 +385,8 @@ export function AdminCapsules({ triggerToast, onCapsulesUpdated }) {
               }
         }
       >
-        <span className="muted" style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '.05em' }}>
+        {/* Nằm trên nền tường tối nên dùng màu chữ cho nền tường, không dùng .muted vốn dành cho nền giấy */}
+        <span style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '.05em', color: 'var(--onw2)' }}>
           {L(`TỔNG SỐ: ${totalCount} THÔNG ĐIỆP`, `TOTAL: ${totalCount} MESSAGES`)}
         </span>
 
@@ -445,30 +447,26 @@ export function AdminCapsules({ triggerToast, onCapsulesUpdated }) {
         {/* Table Filter Controls */}
         <div className="row between" style={{ marginBottom: '16px', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
           <div className="row" style={{ gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <span className="muted" style={{ fontSize: '13px' }}>{L('Chủ đề:', 'Topic:')}</span>
-            <select
-              className="inp"
-              style={{ width: '150px', padding: '6px 10px', fontSize: '13px' }}
+            <CustomFilterDropdown
+              options={[
+                { value: 'ALL', label: L('Tất cả chủ đề', 'All topics') },
+                { value: 'COURAGE', label: categoryMap.COURAGE.label },
+                { value: 'HEALING', label: categoryMap.HEALING.label },
+                { value: 'PERSPECTIVE', label: categoryMap.PERSPECTIVE.label },
+              ]}
               value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-            >
-              <option value="ALL">{L('Tất cả chủ đề', 'All topics')}</option>
-              <option value="COURAGE">{categoryMap.COURAGE.label}</option>
-              <option value="HEALING">{categoryMap.HEALING.label}</option>
-              <option value="PERSPECTIVE">{categoryMap.PERSPECTIVE.label}</option>
-            </select>
+              onChange={setFilterCategory}
+            />
 
-            <span className="muted" style={{ fontSize: '13px', marginLeft: '4px' }}>{L('Trạng thái:', 'Status:')}</span>
-            <select
-              className="inp"
-              style={{ width: '140px', padding: '6px 10px', fontSize: '13px' }}
+            <CustomFilterDropdown
+              options={[
+                { value: 'ALL', label: L('Mọi trạng thái', 'All statuses') },
+                { value: 'ACTIVE', label: L('Đang bật', 'On') },
+                { value: 'INACTIVE', label: L('Đang tắt', 'Off') },
+              ]}
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-            >
-              <option value="ALL">{L('Tất cả', 'All')}</option>
-              <option value="ACTIVE">{L('Đang bật', 'On')}</option>
-              <option value="INACTIVE">{L('Đang tắt', 'Off')}</option>
-            </select>
+              onChange={setFilterStatus}
+            />
           </div>
 
           <div className="row" style={{ gap: '10px', alignItems: 'center' }}>
@@ -800,7 +798,7 @@ export function AdminCapsules({ triggerToast, onCapsulesUpdated }) {
               tabIndex={0}
               style={{ fontSize: '24px', cursor: 'pointer' }}
             >
-              &times;
+              <Icon name="x" size={22} />
             </span>
             {renderAddCapsuleForm(true)}
           </div>

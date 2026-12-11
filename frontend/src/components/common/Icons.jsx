@@ -1,5 +1,5 @@
 import React from 'react';
-import { IC } from '../../data/mockData';
+import { IC } from '../../data/constants';
 
 export function Icon({ name, size = 20, strokeWidth = 1.7, className = '' }) {
   const path = IC[name];

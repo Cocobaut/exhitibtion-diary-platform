@@ -5,10 +5,9 @@ import { WishTree } from './WishTree';
 import { ReadLeafModal } from './ReadLeafModal';
 import { HangLeafModal } from './HangLeafModal';
 import { room3Service, CATEGORY_MAP, toFrontendCategory } from '../../services/room3Service';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage } from '../../context/LanguageContext';
-import { useTheme } from '../../context/ThemeContext';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage } from '../../context/useLanguage';
+import { useTheme } from '../../context/useTheme';
 import { matchesSearchQuery } from '../../utils/searchUtils';
 import { HighlightText } from '../../components/common/HighlightText';
 
@@ -146,7 +145,6 @@ export function Room3Page({
   initialLeafId = null,
   onClearInitialLeaf,
 }) {
-  const { user, isGuest } = useAuth();
   const { guardAction } = useGuestGuard();
   const { t, language, original } = useLanguage();
 
@@ -158,7 +156,6 @@ export function Room3Page({
   const isSearchActive = Boolean(debouncedSearch && debouncedSearch.trim().length > 0);
 
   const [leaves, setLeaves] = useState([]);
-  const [totalLeaves, setTotalLeaves] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
 
   const [hoveredLeaf, setHoveredLeaf] = useState(null);
@@ -186,21 +183,6 @@ export function Room3Page({
     }, 4500);
   };
 
-  // Load category meta & total leaves count
-  const loadCategoriesMeta = useCallback(async () => {
-    try {
-      const res = await room3Service.getLeafCategories();
-      const data = res?.data || res;
-      if (data) {
-        if (typeof data.total_leaves === 'number') {
-          setTotalLeaves(data.total_leaves);
-        }
-      }
-    } catch (err) {
-      console.warn('Could not load leaf categories meta:', err);
-    }
-  }, []);
-
   // Load base leaves on tree
   const loadLeaves = useCallback(async () => {
     setIsLoading(true);
@@ -214,9 +196,6 @@ export function Room3Page({
       const data = res?.data || res;
       const items = data?.items || [];
       setLeaves(items);
-      if (data?.total_ribbons !== undefined) {
-        setTotalLeaves(data.total_ribbons);
-      }
     } catch (err) {
       console.warn('Could not load leaves from API, using fallback:', err);
     } finally {
@@ -284,10 +263,6 @@ export function Room3Page({
   }, [debouncedSearch, filterCategory, filterMine, leaves]);
 
   useEffect(() => {
-    loadCategoriesMeta();
-  }, [loadCategoriesMeta]);
-
-  useEffect(() => {
     loadLeaves();
   }, [loadLeaves]);
 
@@ -308,7 +283,7 @@ export function Room3Page({
         if (!cancelled && detail) {
           handleOpenReadModal(detail);
         }
-      } catch (err) {
+      } catch {
         if (!cancelled) {
           handleOpenReadModal({ id: initialLeafId });
         }
@@ -348,11 +323,10 @@ export function Room3Page({
     );
   };
 
-  const handleLeafHanged = (newLeaf) => {
+  const handleLeafHanged = () => {
     triggerToast(
       '✦ Đã gửi! Bạn sẽ nhận thông báo khi lá được treo lên cây.'
     );
-    loadCategoriesMeta();
     loadLeaves();
   };
 

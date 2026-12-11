@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Icon } from '../common/Icons';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage } from '../../context/useLanguage';
 import { authService } from '../../services/authService';
 import { AccountSettingsModal } from '../../pages/Profile/AccountSettingsModal';
 
@@ -151,10 +151,10 @@ export function Sidebar({ currentRoute, onNavigate, isAdmin = true, user = null 
               setIsMenuOpen(false);
               onNavigate('owner');
             }}
-            title="Bảng Chủ sở hữu (Owner)"
+            title={t('nav_owner')}
           >
             <Icon name="crown" size={22} />
-            <span>Owner</span>
+            <span>{t('nav_owner')}</span>
           </button>
         )}
       </div>

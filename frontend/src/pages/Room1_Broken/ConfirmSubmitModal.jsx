@@ -1,6 +1,6 @@
 import React from 'react';
 import { Icon } from '../../components/common/Icons';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function ConfirmSubmitModal({ isOpen, onClose, onConfirm, isSubmitting = false, errorMsg = '' }) {
   const { language } = useLanguage();

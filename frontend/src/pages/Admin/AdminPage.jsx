@@ -10,11 +10,9 @@ import { AdminRejectModal } from './AdminRejectModal';
 import { AdminPresenceIndicator } from '../../components/Admin/AdminPresenceIndicator';
 import { adminRoomService } from '../../services/adminRoomService';
 import { adminCapsuleService } from '../../services/adminCapsuleService';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function AdminPage({ onOpenNotifications, onOpenThemeModal }) {
-  const { user } = useAuth();
   const { t, language, setLanguage } = useLanguage();
 
   const [activeTab, setActiveTab] = useState(0); // 0: Phòng 1, 1: Phòng 2, 2: Phòng 3, 3: Kho thông điệp, 4: Studio, 5: Nhật ký quản trị
@@ -159,7 +157,7 @@ export function AdminPage({ onOpenNotifications, onOpenThemeModal }) {
                 fontSize: '12px',
                 letterSpacing: '.2em',
                 fontWeight: 600,
-                color: 'var(--acc)',
+                color: 'var(--gold)',
               }}
             >
               {language === 'en' ? 'ADMIN PANEL' : 'BẢNG QUẢN TRỊ'}

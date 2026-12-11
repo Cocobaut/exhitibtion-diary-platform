@@ -9,12 +9,11 @@ import React, {
   useImperativeHandle,
 } from 'react';
 import { rng, f } from '../../utils/rng';
-import { CATS, CAT_KEYS } from '../../data/mockData';
+import { CATS, CAT_KEYS } from '../../data/constants';
 import { toFrontendCategory, CATEGORY_MAP } from '../../services/room3Service';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
+import { leafPath } from '../../utils/svgPaths';
 
-export const leafPath = (l, w) =>
-  `M0 0 Q${f(l * 0.45)} ${f(-w)} ${f(l)} 0 Q${f(l * 0.45)} ${f(w)} 0 0Z`;
 
 // Deterministic hash for string ID
 function stringToSeed(str) {
@@ -33,12 +32,10 @@ export const WishTree = forwardRef(function WishTree(
     filterCategory,
     matchedLeafIds = new Set(),
     isSearchActive = false,
-    searchQuery = '',
     hoveredLeaf,
     onHoverLeaf,
     onOpenLeafModal,
     onDrawRandomLeaf,
-    isModalOpen = false,
   },
   ref
 ) {
@@ -558,7 +555,7 @@ export const WishTree = forwardRef(function WishTree(
       {/* Main Tree SVG Element: fits snugly and shows full trunk & base */}
       <svg
         className={`wish-tree-svg ${isShaking ? 'tree-shaking' : ''}`}
-        onClick={(e) => {
+        onClick={() => {
           // Touching or clicking on the tree triggers the draw wish leaf fall experience
           if (!isShaking && !fallingDrawnLeaf) {
             triggerDrawSuccess();

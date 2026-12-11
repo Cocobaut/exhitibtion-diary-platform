@@ -4,8 +4,8 @@ import { CustomFilterDropdown } from '../../components/common/CustomFilterDropdo
 import { Icon } from '../../components/common/Icons';
 import { NotebookDustMotes } from './NotebookDustMotes';
 import { notebookService } from '../../services/notebookService';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 import { HighlightText } from '../../components/common/HighlightText';
 
 // Hiển thị ngày lưu dạng 28/10/2026 thay vì chuỗi ISO thô
@@ -123,6 +123,8 @@ export function NotebookPage({
         setServerItems(mapped);
         setServerLoaded(true);
         setServerError(false);
+        // Kết quả tìm kiếm chỉ là một phần sổ tay, không được ghi đè bản cục bộ
+        if (!debouncedSearch) syncItemsRef.current?.(mapped);
       }
       setServerLoaded(true);
     } catch (err) {
@@ -138,37 +140,12 @@ export function NotebookPage({
     loadNotebook();
   }, [loadNotebook]);
 
-  // 2. Kết hợp thông minh giữa serverItems và notebookItems:
-  // Luôn bảo toàn các mục người dùng đã lưu trong local storage mà server chưa có hoặc không lưu (ví dụ mock, offline).
+  // 2. Đã đăng nhập thì server là nguồn duy nhất; bản cục bộ chỉ dành cho khách hoặc khi không gọi được API
   const useServer = Boolean(user && serverLoaded && !serverError);
-  const activeItems = React.useMemo(() => {
-    if (!serverLoaded) {
-      return notebookItems || [];
-    }
-
-    const merged = [...serverItems];
-    const serverSourceIds = new Set(
-      serverItems.map((it) => it.source_id || it.artwork_id || it.id).filter(Boolean)
-    );
-    const serverContents = new Set(
-      serverItems.map((it) => (it.content || '').trim()).filter(Boolean)
-    );
-
-    (notebookItems || []).forEach((localIt) => {
-      const localId = localIt.source_id || localIt.artwork_id || localIt.id;
-      const localContent = (localIt.content || '').trim();
-
-      const alreadyExists =
-        (localId && serverSourceIds.has(localId)) ||
-        (localContent && serverContents.has(localContent));
-
-      if (!alreadyExists) {
-        merged.push(localIt);
-      }
-    });
-
-    return merged;
-  }, [serverLoaded, serverItems, notebookItems]);
+  const activeItems = React.useMemo(
+    () => (useServer ? serverItems : notebookItems || []),
+    [useServer, serverItems, notebookItems]
+  );
 
   // 3. Lọc danh sách theo filter chip và ô tìm kiếm
   const displayItems = React.useMemo(() => {
@@ -327,7 +304,7 @@ export function NotebookPage({
           />
         </div>
 
-        <div className="notebook-counter muted" style={{ fontSize: '13px', flexShrink: 0 }}>
+        <div className="notebook-counter" style={{ fontSize: '13px', flexShrink: 0, color: 'var(--onw2)' }}>
           {displayItems.length} {language === 'en' ? 'items' : 'mục'}
         </div>
       </div>

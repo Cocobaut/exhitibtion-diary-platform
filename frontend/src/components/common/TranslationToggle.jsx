@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 /**
  * Nút nhỏ "Xem bản dịch / Xem bản gốc" dưới nội dung người dùng.

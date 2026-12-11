@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Icon } from '../common/Icons';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 import { notificationService } from '../../services/notificationService';
 
 export function NotificationDropdown({ isOpen, onClose, onActionClick }) {
@@ -22,7 +22,7 @@ export function NotificationDropdown({ isOpen, onClose, onActionClick }) {
       const data = res?.data || res;
       const items = data?.items || (Array.isArray(data) ? data : []);
       setNotifications(items);
-    } catch (err) {
+    } catch {
       setErrorMsg(
         language === 'en'
           ? 'Could not load notifications. Please try again.'

@@ -4,7 +4,7 @@ import { ReactionStack } from '../../components/common/Reactions';
 import { Icon } from '../../components/common/Icons';
 import { AiTranslateButton } from '../../components/Admin/AiTranslateButton';
 import { adminRoomService } from '../../services/adminRoomService';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function AdminLive({ roomId = 1, statusSegment = 1, onRefreshCounts, triggerToast }) {
   const { t, language, original } = useLanguage();
@@ -62,13 +62,12 @@ export function AdminLive({ roomId = 1, statusSegment = 1, onRefreshCounts, trig
 
   // Default archive reason depending on language
   useEffect(() => {
-    if (!archiveNote) {
-      setArchiveNote(
-        language === 'en'
-          ? 'Archived per moderation review or rotation period'
-          : 'Gỡ theo quy định kiểm duyệt hoặc hết kỳ trưng bày'
-      );
-    }
+    setArchiveNote((prev) =>
+      prev ||
+      (language === 'en'
+        ? 'Archived per moderation review or rotation period'
+        : 'Gỡ theo quy định kiểm duyệt hoặc hết kỳ trưng bày')
+    );
   }, [language]);
 
   const loadArtworks = useCallback(async () => {
@@ -633,7 +632,7 @@ export function AdminLive({ roomId = 1, statusSegment = 1, onRefreshCounts, trig
               tabIndex={0}
               style={{ fontSize: '26px', cursor: 'pointer', lineHeight: '1' }}
             >
-              &times;
+              <Icon name="x" size={22} />
             </span>
 
             <h2 className="serif" style={{ fontSize: '24px', fontWeight: 600, margin: '0 0 6px' }}>
@@ -889,7 +888,7 @@ export function AdminLive({ roomId = 1, statusSegment = 1, onRefreshCounts, trig
               tabIndex={0}
               style={{ fontSize: '26px', cursor: 'pointer', lineHeight: '1' }}
             >
-              &times;
+              <Icon name="x" size={22} />
             </span>
 
             <h3 className="serif" style={{ fontSize: '22px', margin: '12px 0 6px', fontWeight: 600 }}>
@@ -922,7 +921,7 @@ export function AdminLive({ roomId = 1, statusSegment = 1, onRefreshCounts, trig
                 onClick={() => setArchivingItem(null)}
                 disabled={isArchiving}
               >
-                {t('admin_reject_cancel')}
+                {t('admin_reject_btn_cancel')}
               </button>
               <button
                 type="button"
@@ -954,7 +953,7 @@ export function AdminLive({ roomId = 1, statusSegment = 1, onRefreshCounts, trig
               tabIndex={0}
               style={{ fontSize: '26px', cursor: 'pointer', lineHeight: '1' }}
             >
-              &times;
+              <Icon name="x" size={22} />
             </span>
 
             <h3 className="serif" style={{ fontSize: '22px', margin: '12px 0 6px', fontWeight: 600 }}>

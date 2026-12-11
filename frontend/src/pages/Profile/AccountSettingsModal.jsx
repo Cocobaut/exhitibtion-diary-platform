@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Modal } from '../../components/common/Modal';
 import { Icon } from '../../components/common/Icons';
-import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useTheme } from '../../context/useTheme';
+import { useLanguage } from '../../context/useLanguage';
 import { userService } from '../../services/userService';
+import { ROLE_LABELS } from '../../data/constants';
+import { useLatest } from '../../hooks/useLatest';
 
 export function AccountSettingsModal({ isOpen, onClose }) {
   const { user, updateUser, refreshProfile } = useAuth();
@@ -32,16 +34,17 @@ export function AccountSettingsModal({ isOpen, onClose }) {
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState({ type: '', text: '' });
 
-  // Sync state khi mở modal hoặc khi user thay đổi
+  // Sync state khi mở modal hoặc khi user thay đổi; không chạy lại khi chỉ đổi theme
+  const themeRef = useLatest(theme);
   useEffect(() => {
     if (user) {
       setNickname(user.nickname || '');
       setBio(user.bio || '');
-      if (user.theme_preference && user.theme_preference !== theme) {
+      if (user.theme_preference && user.theme_preference !== themeRef.current) {
         setTheme(user.theme_preference);
       }
     }
-  }, [user, isOpen]);
+  }, [user, isOpen, setTheme, themeRef]);
 
   if (!isOpen) return null;
 
@@ -437,7 +440,7 @@ export function AccountSettingsModal({ isOpen, onClose }) {
 
             <div style={{ marginTop: '12px' }}>
               <div className="fieldl">
-                <span>{language === 'en' ? 'Display Nickname' : 'Biệt danh hiển thị'}</span>
+                {language === 'en' ? 'Display Nickname' : 'Biệt danh hiển thị'}
                 <span style={{ fontSize: '12px', color: 'var(--ink2)' }}>
                   {language === 'en' ? 'Max 50 characters' : 'Tối đa 50 ký tự'}
                 </span>
@@ -453,7 +456,7 @@ export function AccountSettingsModal({ isOpen, onClose }) {
 
             <div style={{ marginTop: '12px' }}>
               <div className="fieldl">
-                <span>{language === 'en' ? 'Bio' : 'Đôi dòng tâm sự (Bio)'}</span>
+                {language === 'en' ? 'Bio' : 'Đôi dòng tâm sự'}
                 <span style={{ fontSize: '12px', color: 'var(--ink2)' }}>
                   {language === 'en' ? 'Max 255 characters' : 'Tối đa 255 ký tự'}
                 </span>
@@ -470,7 +473,7 @@ export function AccountSettingsModal({ isOpen, onClose }) {
 
             <div style={{ marginTop: '12px', display: 'flex', gap: '12px', alignItems: 'center' }}>
               <div style={{ fontSize: '13px', color: 'var(--ink2)' }}>
-                {language === 'en' ? 'Role:' : 'Vai trò:'} <b>{user?.role || 'USER'}</b>
+                {language === 'en' ? 'Role:' : 'Vai trò:'} <b>{ROLE_LABELS[language]?.[user?.role] || ROLE_LABELS[language]?.USER}</b>
               </div>
               <span style={{ opacity: 0.4 }}>•</span>
               <div style={{ fontSize: '13px', color: 'var(--ink2)' }}>
@@ -535,7 +538,7 @@ export function AccountSettingsModal({ isOpen, onClose }) {
 
           <div style={{ marginTop: '12px' }}>
             <div className="fieldl">
-              <span>{language === 'en' ? 'New Password *' : 'Mật khẩu mới *'}</span>
+              {language === 'en' ? 'New Password *' : 'Mật khẩu mới *'}
               <span
                 style={{ color: 'var(--acc)', cursor: 'pointer', fontSize: '12px' }}
                 onClick={() => setShowPassword((prev) => !prev)}

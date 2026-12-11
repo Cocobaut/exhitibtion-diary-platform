@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Icon } from '../common/Icons';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage } from '../../context/useLanguage';
 import { capsuleService } from '../../services/capsuleService';
+import { useLatest } from '../../hooks/useLatest';
 
 // Outline SVG Icons (rỗng ruột, chỉ còn viền)
 function FlameOutlineIcon({ size = 16 }) {
@@ -161,10 +162,10 @@ export function MailboxModal({ isOpen, onClose, onSaveToNotebook, notebookItems 
 
   const timersRef = useRef([]);
 
-  const clearAllTimers = () => {
+  const clearAllTimers = useCallback(() => {
     timersRef.current.forEach((t) => clearTimeout(t));
     timersRef.current = [];
-  };
+  }, []);
 
   // Tạo mảng hạt nổ sao lấp lánh ngẫu nhiên
   const spawnGachaParticles = useCallback(() => {
@@ -253,12 +254,13 @@ export function MailboxModal({ isOpen, onClose, onSaveToNotebook, notebookItems 
       }, 1600);
       timersRef.current.push(tErr);
     }
-  }, [gachaPhase, isAuthenticated, language, spawnGachaParticles]);
+  }, [gachaPhase, isAuthenticated, language, spawnGachaParticles, clearAllTimers]);
 
-  // Tự động rút 1 thông điệp với hiệu ứng Gacha khi mở modal
+  // Tự động rút 1 thông điệp với hiệu ứng Gacha khi mở modal (chỉ theo isOpen, không theo handleDraw)
+  const handleDrawRef = useLatest(handleDraw);
   useEffect(() => {
     if (isOpen) {
-      handleDraw();
+      handleDrawRef.current();
     } else {
       clearAllTimers();
       setGachaPhase('idle');
@@ -266,7 +268,7 @@ export function MailboxModal({ isOpen, onClose, onSaveToNotebook, notebookItems 
       setDrawnData(null);
     }
     return () => clearAllTimers();
-  }, [isOpen]);
+  }, [isOpen, clearAllTimers, handleDrawRef]);
 
   // Theme của thông điệp hiện tại (Can đảm / Chữa lành / Sợ hãi)
   const currentTheme = useMemo(() => {
@@ -723,12 +725,14 @@ export function MailboxModal({ isOpen, onClose, onSaveToNotebook, notebookItems 
             align-items: center !important;
             gap: 8px !important;
             width: 100% !important;
+            /* Không đủ chỗ cho cả 3 phần trên một hàng: cho nhóm "Sổ tay + Lưu" xuống dòng thay vì cắt chữ */
+            flex-wrap: wrap !important;
           }
           .mailbox-another-btn {
             font-size: 11.5px !important;
             padding: 6px 10px !important;
             gap: 5px !important;
-            flex: 1 1 auto !important;
+            flex: 0 0 auto !important;
             justify-content: center !important;
             min-width: 0 !important;
             box-sizing: border-box !important;
@@ -739,7 +743,9 @@ export function MailboxModal({ isOpen, onClose, onSaveToNotebook, notebookItems 
             white-space: nowrap !important;
           }
           .mailbox-save-group {
-            flex: 1 1 auto !important;
+            flex: 0 0 auto !important;
+            max-width: none !important;
+            margin-left: auto !important;
             justify-content: flex-end !important;
             min-width: 0 !important;
             gap: 6px !important;
@@ -748,7 +754,7 @@ export function MailboxModal({ isOpen, onClose, onSaveToNotebook, notebookItems 
             font-size: 11.5px !important;
             padding: 6px 10px !important;
             gap: 5px !important;
-            flex: 1 1 auto !important;
+            flex: 0 0 auto !important;
             justify-content: center !important;
             min-width: 0 !important;
             box-sizing: border-box !important;
@@ -1047,10 +1053,13 @@ export function MailboxModal({ isOpen, onClose, onSaveToNotebook, notebookItems 
             style={{
               marginBottom: '16px',
               alignItems: 'center',
+              // Chừa chỗ cho nút X tuyệt đối ở góc phải, nếu không nó đè lên mã "#id"
+              paddingRight: '28px',
             }}
           >
             <div className="row" style={{ gap: '10px', alignItems: 'center' }}>
               <span
+                className="mailbox-topic-badge"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Icon } from '../../components/common/Icons';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function UserRoleManagementModal({
   isOpen,
@@ -28,10 +28,11 @@ export function UserRoleManagementModal({
 
   return (
     <>
-      <div className="scrim" onClick={onClose} />
-      <div className="panel" style={{ width: '560px', boxShadow: '0 25px 70px rgba(0,0,0,0.5)' }}>
+      {/* Cố định trên cùng như các modal khác của trang Owner, nếu không dropdown lọc (z-index 35) nổi đè lên modal */}
+      <div className="scrim" style={{ position: 'fixed', inset: 0, zIndex: 9998 }} onClick={onClose} />
+      <div className="panel" style={{ position: 'fixed', zIndex: 9999, width: '560px', maxWidth: '92vw', boxShadow: '0 25px 70px rgba(0,0,0,0.5)' }}>
         <span className="x" onClick={onClose} role="button" tabIndex={0}>
-          &times;
+          <Icon name="x" size={22} />
         </span>
 
         <h2 className="serif" style={{ fontSize: '24px', fontWeight: 600 }}>

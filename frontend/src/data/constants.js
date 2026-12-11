@@ -100,105 +100,6 @@ export const SYM = {
 };
 export const SYM_KEYS = Object.keys(SYM);
 
-export const MOCK_LANTERN_LETTERS = [
-  {
-    id: 1,
-    symbol: 'heart',
-    title: 'Gửi mình của năm 2026,',
-    title_vi: 'Gửi mình của năm 2026,',
-    title_en: 'To myself in 2026,',
-    content: 'Lúc viết thư này mình đang ngồi ở thư viện, vừa trượt kỳ thi IELTS lần hai. Nếu cậu đọc được những dòng này, mong là cậu đã thôi so mình với người khác. Dù kết quả ra sao, mình vẫn tự hào vì tụi mình đã không bỏ cuộc.',
-    content_vi: 'Lúc viết thư này mình đang ngồi ở thư viện, vừa trượt kỳ thi IELTS lần hai. Nếu cậu đọc được những dòng này, mong là cậu đã thôi so mình với người khác. Dù kết quả ra sao, mình vẫn tự hào vì tụi mình đã không bỏ cuộc.',
-    content_en: 'Writing this while sitting in the library after failing my IELTS exam for the second time. If you are reading this, I hope you have stopped comparing yourself with others. Whatever the outcome, I am still proud that we never gave up.',
-    author: 'Lãng Khách',
-    author_vi: 'Lãng Khách',
-    author_en: 'A wanderer',
-    statusNote: 'Đã tới giờ hẹn · 09:00, 25.10.2026',
-    statusNote_vi: 'Đã tới giờ hẹn · 09:00, 25.10.2026',
-    statusNote_en: 'Arrival time reached · 09:00, Oct 25, 2026',
-    reactions: { HEART: 12, HUG: 24, SYMPATHY: 8, total: 44 },
-    my_reaction: null,
-    isMine: true
-  },
-  {
-    id: 2,
-    symbol: 'star',
-    title: 'Ước nguyện gửi tương lai,',
-    title_vi: 'Ước nguyện gửi tương lai,',
-    title_en: 'A wish sent to the future,',
-    content: 'Hôm nay mình hoàn thành hồ sơ du học sau 6 tháng tích lũy. Dù kết quả thế nào, mình biết bản thân đã nỗ lực hết mình.',
-    content_vi: 'Hôm nay mình hoàn thành hồ sơ du học sau 6 tháng tích lũy. Dù kết quả thế nào, mình biết bản thân đã nỗ lực hết mình.',
-    content_en: 'Today I completed my study abroad dossier after 6 months of hard work. Whatever the outcome, I know I poured my whole heart into it.',
-    author: 'Lãng Khách',
-    author_vi: 'Lãng Khách',
-    author_en: 'A wanderer',
-    statusNote: 'Lồng đèn công khai đã mở · 20.10.2026',
-    statusNote_vi: 'Lồng đèn công khai đã mở · 20.10.2026',
-    statusNote_en: 'Public lantern opened · Oct 20, 2026',
-    reactions: { HEART: 19, HUG: 8, SYMPATHY: 15, total: 42 },
-    my_reaction: null,
-    isMine: false
-  },
-  {
-    id: 3,
-    symbol: 'flower',
-    title: 'Cho một người lạ đang đọc được bức thư này,',
-    title_vi: 'Cho một người lạ đang đọc được bức thư này,',
-    title_en: 'To a stranger who reads this letter,',
-    content: 'Nếu hôm nay bạn cảm thấy mệt mỏi và cô đơn, xin hãy nhớ rằng mặt trời vẫn luôn mọc vào mỗi sớm mai. Bạn xứng đáng được yêu thương và được hạnh phúc.',
-    content_vi: 'Nếu hôm nay bạn cảm thấy mệt mỏi và cô đơn, xin hãy nhớ rằng mặt trời vẫn luôn mọc vào mỗi sớm mai. Bạn xứng đáng được yêu thương và được hạnh phúc.',
-    content_en: 'If you feel exhausted and lonely today, please remember that the sun rises faithfully every morning. You deserve love, peace, and boundless happiness.',
-    author: 'Lãng Khách',
-    author_vi: 'Lãng Khách',
-    author_en: 'A wanderer',
-    statusNote: 'Lồng đèn công khai đã mở · 24.10.2026',
-    statusNote_vi: 'Lồng đèn công khai đã mở · 24.10.2026',
-    statusNote_en: 'Public lantern opened · Oct 24, 2026',
-    reactions: { HEART: 28, HUG: 14, SYMPATHY: 9, total: 51 },
-    my_reaction: null,
-    isMine: false
-  },
-  {
-    id: 4,
-    symbol: 'spiral',
-    title: 'Gửi bản thân những ngày bão giông,',
-    title_vi: 'Gửi bản thân những ngày bão giông,',
-    title_en: 'To myself in stormy seasons,',
-    content: 'Những đêm thức trắng ôn thi, những giọt nước mắt thất vọng rồi cũng sẽ qua đi. Chỉ cần không bỏ cuộc, con đường phía trước sẽ mở lối.',
-    content_vi: 'Những đêm thức trắng ôn thi, những giọt nước mắt thất vọng rồi cũng sẽ qua đi. Chỉ cần không bỏ cuộc, con đường phía trước sẽ mở lối.',
-    content_en: 'The sleepless study nights and the tears of disappointment will ultimately pass. As long as you keep walking, the road ahead will illuminate.',
-    author: 'Lãng Khách',
-    author_vi: 'Lãng Khách',
-    author_en: 'A wanderer',
-    statusNote: 'Lồng đèn công khai đã mở · 18.10.2026',
-    statusNote_vi: 'Lồng đèn công khai đã mở · 18.10.2026',
-    statusNote_en: 'Public lantern opened · Oct 18, 2026',
-    reactions: { HEART: 16, HUG: 19, SYMPATHY: 7, total: 42 },
-    my_reaction: null,
-    isMine: false
-  },
-  {
-    id: 5,
-    symbol: 'wave',
-    title: 'Hôm nay trời Sài Gòn mưa rất lớn,',
-    title_vi: 'Hôm nay trời Sài Gòn mưa rất lớn,',
-    title_en: 'Rain is pouring heavily over Saigon today,',
-    content: 'Mình vừa chia tay mối tình 4 năm. Nhưng mình tin rằng mỗi sự kết thúc là một khởi đầu mới tốt đẹp hơn.',
-    content_vi: 'Mình vừa chia tay mối tình 4 năm. Nhưng mình tin rằng mỗi sự kết thúc là một khởi đầu mới tốt đẹp hơn.',
-    content_en: 'I just parted ways from a 4-year relationship. Yet I believe that every ending quietly prepares the ground for a brighter chapter.',
-    author: 'Lãng Khách',
-    author_vi: 'Lãng Khách',
-    author_en: 'A wanderer',
-    statusNote: 'Lồng đèn công khai đã mở · 22.10.2026',
-    statusNote_vi: 'Lồng đèn công khai đã mở · 22.10.2026',
-    statusNote_en: 'Public lantern opened · Oct 22, 2026',
-    reactions: { HEART: 31, HUG: 22, SYMPATHY: 18, total: 71 },
-    my_reaction: null,
-    isMine: false
-  }
-];
-
-// ---------- Room 3 Wish Categories ----------
 export const CATS = {
   KL: { c: "#E2BC55", hi: "#F6DD8F", name: "Khích lệ", name_en: "Encouragement", desc: "Lời khích lệ, động viên kiên trì", desc_en: "Words of encouragement and perseverance" },
   CL: { c: "#94C590", hi: "#C6E6BE", name: "Chữa lành", name_en: "Healing", desc: "Lời chữa lành, bình an tâm hồn", desc_en: "Words of healing and inner tranquility" },
@@ -207,3 +108,7 @@ export const CATS = {
 };
 export const CAT_KEYS = Object.keys(CATS);
 
+export const ROLE_LABELS = {
+  vi: { USER: 'Người dùng', ADMIN: 'Quản trị viên', OWNER: 'Chủ sở hữu' },
+  en: { USER: 'User', ADMIN: 'Admin', OWNER: 'Owner' },
+};

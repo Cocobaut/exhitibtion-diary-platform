@@ -1,20 +1,18 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { TopNav } from '../../components/layout/TopNav';
 import { CustomFilterDropdown } from '../../components/common/CustomFilterDropdown';
-import { Icon } from '../../components/common/Icons';
 import { LanternSky } from './LanternSky';
 import { ReleaseLanternModal } from './ReleaseLanternModal';
 import { LanternLandedModal } from './LanternLandedModal';
 import { room2Service } from '../../services/room2Service';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage } from '../../context/useLanguage';
 import { matchesSearchQuery } from '../../utils/searchUtils';
 
 export function Room2Page({
   onOpenNotifications,
   onOpenThemeModal,
-  onNavigate,
   onSaveToNotebook,
   initialLanternId = null,
   onClearInitialLantern,
@@ -32,12 +30,10 @@ export function Room2Page({
   const [searchValue, setSearchValue] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   // Số kết quả của lần tìm gần nhất (null khi không tìm)
-  const [searchHits, setSearchHits] = useState(null);
 
   const [lanterns, setLanterns] = useState([]);
   const [matchedLanternIds, setMatchedLanternIds] = useState(new Set());
   const [isLoading, setIsLoading] = useState(false);
-  const [stats, setStats] = useState({ total_lanterns: 0, total_opened: 0 });
 
   const isSearchActive = Boolean(debouncedSearch && debouncedSearch.trim().length > 0);
 
@@ -128,12 +124,6 @@ export function Room2Page({
       const data = res?.data || res;
       const items = data?.items || [];
       setLanterns(items);
-      if (data?.total_lanterns !== undefined) {
-        setStats({
-          total_lanterns: data.total_lanterns,
-          total_opened: data.total_opened ?? 0,
-        });
-      }
 
       // Silent auto-landing check result (only for authenticated users)
       if (!isGuest && user && data?.freshly_landed && data.freshly_landed.length > 0) {
@@ -156,7 +146,6 @@ export function Room2Page({
     const q = debouncedSearch.trim();
     if (!q) {
       setMatchedLanternIds(new Set());
-      setSearchHits(null);
       return;
     }
 
@@ -221,7 +210,6 @@ export function Room2Page({
 
       if (isMounted) {
         setMatchedLanternIds(matched);
-        setSearchHits(matched.size);
       }
     })();
 
@@ -265,30 +253,6 @@ export function Room2Page({
     return () => clearInterval(interval);
   }, [remainingSeconds, checkReadyToFall]);
 
-  // Format countdown segments
-  const formatCountdown = (secs) => {
-    if (secs === null || secs === undefined) {
-      return [
-        ['00', 'ngày'],
-        ['00', 'giờ'],
-        ['00', 'phút'],
-        ['00', 'giây'],
-      ];
-    }
-    const days = Math.floor(secs / (24 * 3600));
-    const hours = Math.floor((secs % (24 * 3600)) / 3600);
-    const minutes = Math.floor((secs % 3600) / 60);
-    const seconds = secs % 60;
-
-    const pad = (n) => String(n).padStart(2, '0');
-    return [
-      [String(days), 'ngày'],
-      [pad(hours), 'giờ'],
-      [pad(minutes), 'phút'],
-      [pad(seconds), 'giây'],
-    ];
-  };
-
   const handleOpenLantern = (letter) => {
     setSelectedLetter(letter || null);
     setShowLandedModal(true);
@@ -305,7 +269,7 @@ export function Room2Page({
         if (!cancelled && detail) {
           handleOpenLantern(detail);
         }
-      } catch (err) {
+      } catch {
         if (!cancelled) {
           handleOpenLantern({ id: initialLanternId });
         }
@@ -319,24 +283,6 @@ export function Room2Page({
       cancelled = true;
     };
   }, [initialLanternId, onClearInitialLantern]);
-
-  const handlePullDownRandom = async () => {
-    try {
-      const res = await room2Service.getRandomOpenedLantern();
-      const data = res?.data || res;
-      if (data && data.title) {
-        handleOpenLantern(data);
-        return;
-      }
-    } catch {
-      // Fallback to random lantern from current loaded list or mock
-    }
-
-    if (lanterns.length > 0) {
-      const randomItem = lanterns[Math.floor(Math.random() * lanterns.length)];
-      handleOpenLantern(randomItem);
-    }
-  };
 
   const handleLanternReleased = (newLantern) => {
     triggerToast(

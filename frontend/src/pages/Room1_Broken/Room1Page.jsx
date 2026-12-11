@@ -7,10 +7,11 @@ import { SubmitArtworkModal } from './SubmitArtworkModal';
 import { ConfirmSubmitModal } from './ConfirmSubmitModal';
 import { ArtworkPreparedModal } from './ArtworkPreparedModal';
 import { KintsugiFlakes } from './KintsugiFlakes';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage } from '../../context/useLanguage';
 import { room1Service } from '../../services/room1Service';
+import { useLatest } from '../../hooks/useLatest';
 
 export function Room1Page({
   onOpenNotifications,
@@ -20,11 +21,13 @@ export function Room1Page({
   initialArtworkId = null,
   onClearInitialArtwork,
 }) {
-  const { isAuthenticated, isGuest } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { guardAction } = useGuestGuard();
   const { t, language } = useLanguage();
   const [filter, setFilter] = useState('all'); // 'all', 'mine', 'reacted', 'most_sympathy'
   const [search, setSearch] = useState('');
+  // Giá trị đã debounce mới được dùng để gọi API; search gõ tức thì chỉ để hiển thị ô nhập
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [artworks, setArtworks] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -56,7 +59,7 @@ export function Room1Page({
         if (!cancelled && detail) {
           setSelectedArtwork(detail);
         }
-      } catch (err) {
+      } catch {
         if (!cancelled) {
           setSelectedArtwork({ id: initialArtworkId });
         }
@@ -192,10 +195,12 @@ export function Room1Page({
     };
   }, [loadMoreArtworks, hasMore, isLoading, isLoadingMore]);
 
-  // Gọi khi filter thay đổi
+  // Gọi khi đổi filter, từ khóa (đã debounce), ngôn ngữ hoặc trạng thái đăng nhập.
+  // Không phụ thuộc fetchArtworks vì hàm này đổi theo từng phím gõ, sẽ làm debounce vô tác dụng.
+  const fetchArtworksRef = useLatest(fetchArtworks);
   useEffect(() => {
-    fetchArtworks(filter, search);
-  }, [filter, fetchArtworks]);
+    fetchArtworksRef.current(filter, debouncedSearch);
+  }, [filter, debouncedSearch, isAuthenticated, language, fetchArtworksRef]);
 
   // Debounce 300ms khi gõ tìm kiếm
   const handleSearchChange = (value) => {
@@ -204,7 +209,7 @@ export function Room1Page({
       clearTimeout(searchDebounceRef.current);
     }
     searchDebounceRef.current = setTimeout(() => {
-      fetchArtworks(filter, value);
+      setDebouncedSearch(value);
     }, 300);
   };
 
