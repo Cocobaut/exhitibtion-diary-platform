@@ -50,3 +50,9 @@ backend/database/*
 !backend/database/badwords_seed.json
 # Bản sao lưu trên máy chủ
 backups/
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/
+
+# Báo cáo rà soát bảo mật cục bộ
+security_best_practices_report.md
