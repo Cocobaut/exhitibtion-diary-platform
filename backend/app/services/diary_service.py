@@ -22,6 +22,19 @@ from app.services.search_service import SearchService
 from app.services.storage_service import StorageService
 
 
+# Giao diện đã tắt nhật ký công khai; chặn cả ở API để không ai tạo bài công khai bằng cách gọi thẳng.
+# Bật lại tính năng: đổi thành True (luồng duyệt bài công khai phía admin vẫn còn nguyên).
+PUBLIC_DIARY_ENABLED = False
+
+
+def _public_diary_disabled() -> AppException:
+    return AppException(
+        status_code=400,
+        error_code="PUBLIC_DIARY_DISABLED",
+        message="Tính năng nhật ký công khai đang tạm tắt",
+    )
+
+
 class DiaryService:
     @staticmethod
     async def get_my_diaries(
@@ -139,6 +152,8 @@ class DiaryService:
         current_user: User,
     ) -> Tuple[str, Dict[str, Any]]:
         """Create a new diary entry."""
+        if request.is_public and not PUBLIC_DIARY_ENABLED:
+            raise _public_diary_disabled()
         if request.is_public:
             is_approved = False
             msg = "Lưu nhật ký thành công! Bài viết đã được đưa vào hàng đợi kiểm duyệt để hiển thị trên Tab Cộng đồng."
@@ -219,6 +234,11 @@ class DiaryService:
                 error_code="DIARY_NOT_FOUND",
                 message="Không tìm thấy bài nhật ký"
             )
+
+        # Kiểm tra trước khi sửa bất kỳ trường nào để yêu cầu bị từ chối không lưu nửa chừng.
+        # Bài vốn đã công khai (dữ liệu cũ) vẫn sửa được bình thường.
+        if request.is_public and not diary.is_public and not PUBLIC_DIARY_ENABLED:
+            raise _public_diary_disabled()
 
         # Client gửi lại đủ trường mỗi lần sửa, nên so giá trị cũ/mới chứ không xét trường có mặt
         visible_before = (diary.title, diary.content, list(diary.media_urls or []))

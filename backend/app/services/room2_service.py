@@ -247,7 +247,8 @@ class Room2Service:
         2. Permission check:
            - PUBLIC: must be APPROVED.
            - PRIVATE: must have token and user_id = current_user.id (otherwise 401 / 404).
-        3. Time lock: trước target_date không ai đọc được, kể cả tác giả (423 LANTERN_LOCKED).
+        3. Time lock: trước target_date chỉ tác giả đọc được thư của mình (xem can_read_lantern);
+           người khác nhận 423 LANTERN_LOCKED.
         4. Unlock (đã tới ngày): is_opened = True, view_count + 1.
         """
         stmt = (

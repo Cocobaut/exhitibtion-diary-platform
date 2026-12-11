@@ -22,6 +22,8 @@ from app.schemas.notebook import (
     serialize_utc_datetime,
 )
 
+MAILBOX_AUTHOR = "Ban quản trị bảo tàng"
+
 CATEGORY_LABELS = {
     "HEALING": "Chữa lành",
     "COURAGE": "Can đảm",
@@ -84,7 +86,12 @@ class NotebookService:
                 "icon": "sparkle",
                 "title": None,
                 "content": msg,
-                "author": "một người lạ ở Phòng 3, đã được kiểm duyệt",
+                # Bản hai thứ tiếng để giao diện hiển thị đúng ngôn ngữ người đọc chọn
+                "content_vi": capsule.message_vi if capsule else None,
+                "content_en": capsule.message_en if capsule else None,
+                "category_key": cat_raw,
+                # Lời nhắn Hòm thư do ban quản trị soạn (README, MessageCapsule.author_role mặc định ADMIN)
+                "author": MAILBOX_AUTHOR,
                 "symbol": None,
                 "media_url": None,
                 "saved_at": serialize_utc_datetime(d.drawn_at),
@@ -161,9 +168,9 @@ class NotebookService:
             filtered = []
             for it in items_all:
                 title_match = bool(it["title"] and kw in it["title"].lower())
-                content_match = bool(
-                    (it["content"] and kw in it["content"].lower()) or
-                    (it.get("short_content") and kw in it["short_content"].lower())
+                content_match = any(
+                    it.get(f) and kw in it[f].lower()
+                    for f in ("content", "short_content", "content_vi", "content_en")
                 )
                 author_match = bool(it["author"] and kw in it["author"].lower())
                 cat_match = bool(it["category"] and kw in it["category"].lower())
@@ -212,6 +219,9 @@ class NotebookService:
                 icon=it["icon"],
                 title=it["title"],
                 content=it["content"],
+                content_vi=it.get("content_vi"),
+                content_en=it.get("content_en"),
+                category_key=it.get("category_key"),
                 author=it["author"],
                 symbol=it["symbol"],
                 media_url=it.get("media_url"),

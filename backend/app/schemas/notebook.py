@@ -26,6 +26,10 @@ class NotebookItem(BaseModel):
     icon: str = "sparkle"
     title: Optional[str] = None
     content: str
+    # Chỉ có ở mục Hòm thư (nội dung do ban quản trị soạn sẵn hai thứ tiếng)
+    content_vi: Optional[str] = None
+    content_en: Optional[str] = None
+    category_key: Optional[str] = None
     author: Optional[str] = None
     symbol: Optional[str] = None
     media_url: Optional[str] = None

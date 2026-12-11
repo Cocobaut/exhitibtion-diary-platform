@@ -31,6 +31,7 @@ from app.models.revoked_token import RevokedToken
 from app.models.room import Room
 from app.models.user import User, UserRole
 from app.models.user_capsule_draw import UserCapsuleDraw
+from app.services import diary_service
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
@@ -271,17 +272,22 @@ async def run_bilingual_tests():
             # -----------------------------------------------------------------
             print("--- Test 4: Diary Bilingual Submission & Community Approval ---")
             # 4a: User creates public diary with original_language = 'en'
-            diary_res = await client.post(
-                "/api/v1/diaries",
-                headers=user_headers,
-                json={
-                    "original_language": "en",
-                    "title": "A Rainy Morning in Saigon",
-                    "content": "Listening to the gentle raindrops wash away the worries.",
-                    "mood": "calm",
-                    "is_public": True,
-                },
-            )
+            # Nhật ký công khai đang tắt; bật tạm để kiểm tra luồng duyệt khi tính năng được mở lại
+            diary_service.PUBLIC_DIARY_ENABLED = True
+            try:
+                diary_res = await client.post(
+                    "/api/v1/diaries",
+                    headers=user_headers,
+                    json={
+                        "original_language": "en",
+                        "title": "A Rainy Morning in Saigon",
+                        "content": "Listening to the gentle raindrops wash away the worries.",
+                        "mood": "calm",
+                        "is_public": True,
+                    },
+                )
+            finally:
+                diary_service.PUBLIC_DIARY_ENABLED = False
             assert diary_res.status_code == 201, diary_res.text
             diary_data = diary_res.json()["data"]
             assert diary_data["original_language"] == "en"

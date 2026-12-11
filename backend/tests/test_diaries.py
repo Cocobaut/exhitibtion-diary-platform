@@ -238,34 +238,29 @@ async def run_tests():
             print("✓ Test 2: Tạo nhật ký is_public=false tự động gán is_approved=true trong DB")
 
             # -------------------------------------------------------------
-            # TEST 3: Tạo bài với is_public = true -> DB lưu is_approved = false, không xuất hiện ở community
+            # TEST 3: Tính năng nhật ký công khai đang tắt: tạo bài is_public=true bị từ chối
             # -------------------------------------------------------------
             create_pub = await client.post(
                 "/api/v1/diaries",
                 headers={"Authorization": f"Bearer {token1}"},
                 json={
-                    "title": "Nhật ký công khai chờ kiểm duyệt",
+                    "title": "Nhật ký công khai",
                     "mood": "grateful",
                     "content": "Lời cảm ơn muốn gửi tới cộng đồng nhưng cần admin duyệt trước dài hơn ba mươi ký tự",
                     "is_public": True,
                 }
             )
-            assert create_pub.status_code == 201
-            pub_data = create_pub.json()["data"]
-            assert pub_data["is_public"] is True
-            assert pub_data["is_approved"] is False
-            assert "hàng đợi kiểm duyệt" in create_pub.json()["message"]
-            new_pub_id = pub_data["id"]
+            assert create_pub.status_code == 400
+            assert create_pub.json()["error_code"] == "PUBLIC_DIARY_DISABLED"
 
-            # Verify in community: must NOT appear
+            # Verify in community: bài chờ duyệt cũ (d4) vẫn không lộ
             comm_check = await client.get("/api/v1/diaries/community")
             comm_ids = {it["id"] for it in comm_check.json()["data"]["items"]}
-            assert new_pub_id not in comm_ids, "Pending public diary must not appear in community tab"
             assert d4_id not in comm_ids, "d4 (is_approved=False) must not appear in community tab"
-            print("✓ Test 3: Tạo bài is_public=true lưu is_approved=false và không lộ ở community")
+            print("✓ Test 3: Tạo nhật ký công khai bị từ chối 400 PUBLIC_DIARY_DISABLED")
 
             # -------------------------------------------------------------
-            # TEST 4: Sửa bài từ private sang public -> is_approved tự động bị reset về false
+            # TEST 4: Không chuyển được bài riêng tư sang công khai; bài vẫn riêng tư và đã duyệt
             # -------------------------------------------------------------
             update_res = await client.put(
                 f"/api/v1/diaries/me/{new_priv_id}",
@@ -275,12 +270,14 @@ async def run_tests():
                     "is_public": True,
                 }
             )
-            assert update_res.status_code == 200
+            assert update_res.status_code == 400
+            assert update_res.json()["error_code"] == "PUBLIC_DIARY_DISABLED"
             async with TestingSessionLocal() as session:
                 d_check = await session.get(Diary, uuid.UUID(new_priv_id))
-                assert d_check.is_public is True
-                assert d_check.is_approved is False, "is_approved must be reset to False upon public change"
-            print("✓ Test 4: Chuyển bài từ private sang public tự động reset is_approved=false để kiểm duyệt lại")
+                assert d_check.is_public is False
+                assert d_check.is_approved is True
+                assert d_check.title != "Nhật ký chuyển thành công khai", "Rejected update must not be saved"
+            print("✓ Test 4: Chuyển bài riêng tư sang công khai bị từ chối, bài giữ nguyên")
 
             # -------------------------------------------------------------
             # TEST 5: User A không thể xem detail hoặc sửa/xoá bài private của User B qua /diaries/me/... (404)
