@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme } from '../../context/useTheme';
 
 /**
  * NotebookDustMotes: Golden Dust Motes & Star Particles (Hạt bụi vàng sổ tay kỷ vật).

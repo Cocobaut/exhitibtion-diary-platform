@@ -200,7 +200,7 @@ export function ForgotPasswordModal({ isOpen, onClose, onSuccess, onSwitchToLogi
         {!isVerified && (<>
         <div>
           <div className="fieldl">
-            <span>Tên đăng nhập *</span>
+            Tên đăng nhập *
             {fieldErrors.username && (
               <span style={{ color: 'var(--acc)', fontSize: '12px' }}>{fieldErrors.username}</span>
             )}
@@ -217,7 +217,7 @@ export function ForgotPasswordModal({ isOpen, onClose, onSuccess, onSwitchToLogi
 
         <div style={{ marginTop: '14px' }}>
           <div className="fieldl">
-            <span>Email đã đăng ký *</span>
+            Email đã đăng ký *
             {fieldErrors.email && (
               <span style={{ color: 'var(--acc)', fontSize: '12px' }}>{fieldErrors.email}</span>
             )}
@@ -238,7 +238,7 @@ export function ForgotPasswordModal({ isOpen, onClose, onSuccess, onSwitchToLogi
           <div style={{ marginTop: '16px', borderTop: '1px dashed var(--line, #e2dcd5)', paddingTop: '16px' }}>
             <div>
               <div className="fieldl">
-                <span>Mật khẩu mới *</span>
+                Mật khẩu mới *
                 <span
                   style={{ color: 'var(--acc)', cursor: 'pointer', fontSize: '12px' }}
                   onClick={() => setShowPassword((prev) => !prev)}
@@ -263,7 +263,7 @@ export function ForgotPasswordModal({ isOpen, onClose, onSuccess, onSwitchToLogi
 
             <div style={{ marginTop: '14px' }}>
               <div className="fieldl">
-                <span>Xác nhận mật khẩu mới *</span>
+                Xác nhận mật khẩu mới *
                 {fieldErrors.confirm_password && (
                   <span style={{ color: 'var(--acc)', fontSize: '12px' }}>{fieldErrors.confirm_password}</span>
                 )}

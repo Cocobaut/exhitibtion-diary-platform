@@ -30,8 +30,4 @@ export function matchesSearchQuery(text, query) {
   return normText.includes(normQuery);
 }
 
-export function stripHtmlTags(str) {
-  if (!str) return '';
-  return String(str).replace(/<\/?[^>]+(>|$)/g, '');
-}
 

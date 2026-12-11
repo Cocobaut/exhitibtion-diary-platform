@@ -6,8 +6,8 @@ import { Icon } from '../../components/common/Icons';
 import { RegisterModal } from './RegisterModal';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
 import { authService } from '../../services/authService';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 
 export function LoginPage({ onLoginSuccess, onExploreGuest }) {
   const { login, enterGuestMode } = useAuth();
@@ -237,9 +237,11 @@ export function LoginPage({ onLoginSuccess, onExploreGuest }) {
             color: 'var(--gold)',
             textTransform: 'uppercase',
             marginBottom: '4px',
+            // Chia dòng cân đối để dấu ✦ cuối không bị rớt một mình xuống dòng trên màn hình hẹp
+            textWrap: 'balance',
           }}
         >
-          ✦ {language === 'en' ? 'The Name of Feeling Museum' : 'Bảo tàng Tên của Cảm xúc'} ✦
+          ✦{'\u00A0'}{language === 'en' ? 'The Name of Feeling Museum' : 'Bảo tàng Tên của Cảm xúc'}{'\u00A0'}✦
         </div>
 
         <h1
@@ -312,7 +314,7 @@ export function LoginPage({ onLoginSuccess, onExploreGuest }) {
         {/* Form Inputs */}
         <form onSubmit={handleSubmit} style={{ textAlign: 'left' }}>
           <div className="fieldl" style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>{language === 'en' ? 'Username or Email' : 'Tên đăng nhập hoặc Email'}</span>
+            {language === 'en' ? 'Username or Email' : 'Tên đăng nhập hoặc Email'}
           </div>
           <input
             className="inp"
@@ -334,7 +336,7 @@ export function LoginPage({ onLoginSuccess, onExploreGuest }) {
           />
 
           <div className="fieldl" style={{ marginTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>{language === 'en' ? 'Password' : 'Mật khẩu'}</span>
+            {language === 'en' ? 'Password' : 'Mật khẩu'}
             <div style={{ display: 'flex', gap: '14px', fontSize: '12px' }}>
               <span
                 style={{ color: 'var(--ink2)', cursor: 'pointer', userSelect: 'none' }}

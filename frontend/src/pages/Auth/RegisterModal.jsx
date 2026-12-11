@@ -134,7 +134,7 @@ export function RegisterModal({ isOpen, onClose, onSuccess, onSwitchToLogin }) {
       <form onSubmit={handleSubmit} style={{ textAlign: 'left' }}>
         <div>
           <div className="fieldl">
-            <span>Tên đăng nhập *</span>
+            Tên đăng nhập *
             {fieldErrors.username && (
               <span style={{ color: 'var(--acc)', fontSize: '12px' }}>{fieldErrors.username}</span>
             )}
@@ -150,7 +150,7 @@ export function RegisterModal({ isOpen, onClose, onSuccess, onSwitchToLogin }) {
 
         <div>
           <div className="fieldl">
-            <span>Email *</span>
+            Email *
             {fieldErrors.email && (
               <span style={{ color: 'var(--acc)', fontSize: '12px' }}>{fieldErrors.email}</span>
             )}
@@ -167,7 +167,7 @@ export function RegisterModal({ isOpen, onClose, onSuccess, onSwitchToLogin }) {
 
         <div>
           <div className="fieldl">
-            <span>Tên hiển thị (không bắt buộc)</span>
+            Tên hiển thị (không bắt buộc)
             {fieldErrors.nickname && (
               <span style={{ color: 'var(--acc)', fontSize: '12px' }}>{fieldErrors.nickname}</span>
             )}
@@ -183,7 +183,7 @@ export function RegisterModal({ isOpen, onClose, onSuccess, onSwitchToLogin }) {
 
         <div>
           <div className="fieldl">
-            <span>Mật khẩu *</span>
+            Mật khẩu *
             <span
               style={{ color: 'var(--acc)', cursor: 'pointer', fontSize: '12px' }}
               onClick={() => setShowPassword((prev) => !prev)}
@@ -208,7 +208,7 @@ export function RegisterModal({ isOpen, onClose, onSuccess, onSwitchToLogin }) {
 
         <div>
           <div className="fieldl">
-            <span>Xác nhận mật khẩu *</span>
+            Xác nhận mật khẩu *
             {fieldErrors.confirmPassword && (
               <span style={{ color: 'var(--acc)', fontSize: '12px' }}>{fieldErrors.confirmPassword}</span>
             )}

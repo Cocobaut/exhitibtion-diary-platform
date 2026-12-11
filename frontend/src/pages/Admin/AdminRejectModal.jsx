@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Icon } from '../../components/common/Icons';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function AdminRejectModal({
   isOpen,
@@ -11,19 +11,21 @@ export function AdminRejectModal({
 }) {
   const { t, language, original } = useLanguage();
 
-  const quickReasons = language === 'en'
-    ? [
-        'Contains identifying info',
-        'Inappropriate language',
-        'Content too short',
-        'Off-topic for room',
-      ]
-    : [
-        'Chứa thông tin nhận dạng',
-        'Ngôn từ chưa phù hợp',
-        'Nội dung quá ngắn',
-        'Không đúng chủ đề phòng',
-      ];
+  const quickReasons = useMemo(() => (
+    language === 'en'
+      ? [
+          'Contains identifying info',
+          'Inappropriate language',
+          'Content too short',
+          'Off-topic for room',
+        ]
+      : [
+          'Chứa thông tin nhận dạng',
+          'Ngôn từ chưa phù hợp',
+          'Nội dung quá ngắn',
+          'Không đúng chủ đề phòng',
+        ]
+  ), [language]);
 
   const [selectedReason, setSelectedReason] = useState(quickReasons[0]);
   const [adminNote, setAdminNote] = useState(
@@ -34,7 +36,7 @@ export function AdminRejectModal({
 
   useEffect(() => {
     setSelectedReason(quickReasons[0]);
-  }, [language]);
+  }, [quickReasons]);
 
   useEffect(() => {
     if (isOpen) {
@@ -87,7 +89,7 @@ export function AdminRejectModal({
 
         <div className="fieldl">{t('admin_reject_note_label')}</div>
         <textarea
-          className="inp area focus"
+          className="inp area"
           style={{ minHeight: '120px', fontFamily: 'var(--sans)', fontSize: '15px' }}
           value={adminNote}
           onChange={(e) => setAdminNote(e.target.value)}
@@ -114,7 +116,7 @@ export function AdminRejectModal({
 
         <div className="row" style={{ justifyContent: 'flex-end', marginTop: '22px', gap: '10px' }}>
           <button type="button" className="btn ghost" onClick={onClose} disabled={isSubmitting}>
-            {t('admin_reject_cancel')}
+            {t('admin_reject_btn_cancel')}
           </button>
           <button
             type="button"
@@ -133,7 +135,7 @@ export function AdminRejectModal({
           >
             {isSubmitting
               ? (language === 'en' ? 'Rejecting...' : 'Đang từ chối...')
-              : t('admin_reject_confirm')}
+              : t('admin_reject_btn_confirm')}
           </button>
         </div>
       </div>

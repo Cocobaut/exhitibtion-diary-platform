@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Icon } from '../../components/common/Icons';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 
 export function SubmitArtworkModal({ isOpen, onClose, onSubmit }) {
   const { user } = useAuth();
@@ -75,6 +75,8 @@ export function SubmitArtworkModal({ isOpen, onClose, onSubmit }) {
           gridTemplateColumns: '1fr 340px',
           gap: '34px',
           overflowY: 'auto',
+          // Quầng sáng .work::before của thẻ xem trước tràn 40px mỗi bên, làm hiện thanh cuộn ngang
+          overflowX: 'hidden',
           textAlign: 'left',
         }}
       >
@@ -95,7 +97,7 @@ export function SubmitArtworkModal({ isOpen, onClose, onSubmit }) {
 
           <div>
             <div className="fieldl">
-              <span>{language === 'en' ? 'Title *' : 'Tiêu đề *'}</span>
+              {language === 'en' ? 'Title *' : 'Tiêu đề *'}
               {errors.title && <span style={{ color: 'var(--acc)' }}>{errors.title}</span>}
             </div>
             <input
@@ -121,7 +123,7 @@ export function SubmitArtworkModal({ isOpen, onClose, onSubmit }) {
           >
             <div>
               <div className="fieldl">
-                <span>{language === 'en' ? 'Shown as' : 'Tên hiển thị'}</span>
+                {language === 'en' ? 'Shown as' : 'Tên hiển thị'}
                 <span style={{ fontSize: '12px', color: 'var(--ink2)' }}>
                   {language === 'en' ? '(from your profile)' : '(lấy từ hồ sơ)'}
                 </span>
@@ -159,7 +161,7 @@ export function SubmitArtworkModal({ isOpen, onClose, onSubmit }) {
 
           <div style={{ marginTop: '12px' }}>
             <div className="fieldl">
-              <span>{language === 'en' ? 'Short summary' : 'Tóm tắt ngắn'}</span>
+              {language === 'en' ? 'Short summary' : 'Tóm tắt ngắn'}
               <span style={{ fontSize: '12px', color: 'var(--ink2)' }}>
                 {summary.length > 0
                   ? `${summary.length} / 120`
@@ -187,11 +189,11 @@ export function SubmitArtworkModal({ isOpen, onClose, onSubmit }) {
 
           <div style={{ marginTop: '12px' }}>
             <div className="fieldl">
-              <span>{language === 'en' ? 'Your story *' : 'Câu chuyện của bạn *'}</span>
+              {language === 'en' ? 'Your story *' : 'Câu chuyện của bạn *'}
               <span>{story.length} {language === 'en' ? 'characters' : 'ký tự'}</span>
             </div>
             <textarea
-              className="inp area focus"
+              className="inp area"
               style={{ minHeight: '160px', fontFamily: 'var(--book)' }}
               placeholder={language === 'en'
                 ? 'Detail what you went through, how you felt at that moment, and how you kept moving forward...'

@@ -1,9 +1,8 @@
 import React, { useId } from 'react';
 import { rng, f } from '../../utils/rng';
-import { CATS, CAT_KEYS } from '../../data/mockData';
+import { CATS, CAT_KEYS } from '../../data/constants';
 
-export const DOORS = [260, 682, 1104];
-export const arch = (x, rad = 105) => `M${x - rad} 650 V335 A${rad} ${rad} 0 0 1 ${x + rad} 335 V650 Z`;
+const DOORS = [260, 682, 1104];
 
 /**
  * Ambient Museum Backdrop

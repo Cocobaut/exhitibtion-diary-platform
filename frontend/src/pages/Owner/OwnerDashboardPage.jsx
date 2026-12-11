@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Icon } from '../../components/common/Icons';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 import { ownerService } from '../../services/ownerService';
 import { adminStudioService } from '../../services/adminStudioService';
 import { aiCopilotService } from '../../services/aiCopilotService';
 import { UserRoleManagementModal } from './UserRoleManagementModal';
 import { CustomFilterDropdown } from '../../components/common/CustomFilterDropdown';
+import { ROLE_LABELS } from '../../data/constants';
 
 export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThemeModal }) {
   const { user, isOwner } = useAuth();
@@ -36,7 +37,6 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
   const [isUpdatingRole, setIsUpdatingRole] = useState(false);
 
   const [selectedUserDetail, setSelectedUserDetail] = useState(null);
-  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
 
   const [deletingUser, setDeletingUser] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -57,7 +57,6 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
   // AI Copilot Configuration (Segment 3)
   // -------------------------------------------------------------
   const [aiSettings, setAiSettings] = useState(null);
-  const [isLoadingAiSettings, setIsLoadingAiSettings] = useState(false);
   const [isSavingAiSettings, setIsSavingAiSettings] = useState(false);
 
   // Moderation form fields
@@ -183,7 +182,6 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
   // Load AI Settings (Segment 3)
   // -------------------------------------------------------------
   const loadAiSettings = useCallback(async () => {
-    setIsLoadingAiSettings(true);
     try {
       const res = await aiCopilotService.getAiSettings();
       const data = res?.data || res;
@@ -209,8 +207,6 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
       }
     } catch (err) {
       console.warn('Could not load AI settings:', err);
-    } finally {
-      setIsLoadingAiSettings(false);
     }
   }, []);
 
@@ -562,15 +558,12 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
   // Actions: View User Detail
   // -------------------------------------------------------------
   const handleOpenUserDetail = async (targetUser) => {
-    setIsLoadingDetail(true);
     setSelectedUserDetail(targetUser);
     try {
       const res = await ownerService.getUserDetail(targetUser.id);
       setSelectedUserDetail(res?.data || res);
     } catch (err) {
       console.warn('Could not load user full details:', err);
-    } finally {
-      setIsLoadingDetail(false);
     }
   };
 
@@ -664,7 +657,7 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
                 fontSize: '12px',
                 letterSpacing: '.2em',
                 fontWeight: 600,
-                color: 'var(--acc)',
+                color: 'var(--gold)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -818,53 +811,46 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
         <div className="box" style={{ padding: '20px 24px', width: '100%', boxSizing: 'border-box' }}>
           {/* Filters Bar */}
           <div className="row between" style={{ marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-            <div className="row" style={{ gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <div className="search" style={{ width: 'min(280px, 100%)', background: 'var(--paper)' }}>
-                <input
-                  type="text"
-                  placeholder={language === 'en' ? 'Search by username, email, name...' : 'Tìm theo tên đăng nhập, email, biệt danh...'}
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setPage(1);
-                  }}
-                />
-              </div>
-
-              <span className="muted" style={{ fontSize: '13px' }}>
-                {language === 'en' ? 'Role:' : 'Vai trò:'}
-              </span>
-              <select
+            <div className="row" style={{ gap: '10px', alignItems: 'center', flexWrap: 'wrap', flex: '1 1 280px' }}>
+              <input
+                type="search"
                 className="inp"
-                style={{ width: '130px', padding: '6px 10px', fontSize: '13px' }}
+                style={{ flex: '1 1 220px', maxWidth: '320px', padding: '8px 14px', fontSize: '13px' }}
+                placeholder={language === 'en' ? 'Search by username, email, name...' : 'Tìm theo tên đăng nhập, email, biệt danh...'}
+                aria-label={language === 'en' ? 'Search users' : 'Tìm người dùng'}
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
+              />
+
+              <CustomFilterDropdown
+                options={[
+                  { value: 'ALL', label: language === 'en' ? 'All roles' : 'Tất cả vai trò' },
+                  { value: 'USER', label: language === 'en' ? 'User' : 'Người dùng' },
+                  { value: 'ADMIN', label: language === 'en' ? 'Admin' : 'Quản trị viên' },
+                  { value: 'OWNER', label: language === 'en' ? 'Owner' : 'Chủ sở hữu' },
+                ]}
                 value={filterRole}
-                onChange={(e) => {
-                  setFilterRole(e.target.value);
+                onChange={(val) => {
+                  setFilterRole(val);
                   setPage(1);
                 }}
-              >
-                <option value="ALL">{language === 'en' ? 'All roles' : 'Tất cả vai trò'}</option>
-                <option value="USER">{language === 'en' ? 'User' : 'Người dùng'}</option>
-                <option value="ADMIN">{language === 'en' ? 'Admin' : 'Quản trị viên'}</option>
-                <option value="OWNER">{language === 'en' ? 'Owner' : 'Chủ sở hữu'}</option>
-              </select>
+              />
 
-              <span className="muted" style={{ fontSize: '13px' }}>
-                {language === 'en' ? 'Status:' : 'Trạng thái:'}
-              </span>
-              <select
-                className="inp"
-                style={{ width: '160px', padding: '6px 10px', fontSize: '13px' }}
+              <CustomFilterDropdown
+                options={[
+                  { value: 'ALL', label: language === 'en' ? 'All statuses' : 'Mọi trạng thái' },
+                  { value: 'ACTIVE', label: language === 'en' ? 'Active' : 'Đang hoạt động' },
+                  { value: 'LOCKED', label: language === 'en' ? 'Locked' : 'Bị khóa' },
+                ]}
                 value={filterStatus}
-                onChange={(e) => {
-                  setFilterStatus(e.target.value);
+                onChange={(val) => {
+                  setFilterStatus(val);
                   setPage(1);
                 }}
-              >
-                <option value="ALL">{language === 'en' ? 'All' : 'Tất cả'}</option>
-                <option value="ACTIVE">{language === 'en' ? 'Active' : 'Đang hoạt động'}</option>
-                <option value="LOCKED">{language === 'en' ? 'Locked (Inactive)' : 'Bị khóa (Inactive)'}</option>
-              </select>
+              />
             </div>
 
             {isLoadingUsers && (
@@ -1814,7 +1800,7 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
             }}
           >
             <span className="x" onClick={() => setSelectedUserDetail(null)} role="button" tabIndex={0}>
-              &times;
+              <Icon name="x" size={22} />
             </span>
 
             <h2 className="serif" style={{ fontSize: '24px', fontWeight: 600 }}>
@@ -1826,7 +1812,8 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
                 : 'Thông tin chi tiết và thống kê hoạt động trên toàn hệ thống bảo tàng.'}
             </div>
 
-            <div style={{ background: 'var(--wall)', padding: '16px', borderRadius: '12px', border: '1px solid var(--line)', marginBottom: '16px' }}>
+            {/* Nền giấy: chữ màu mực bên trong không đọc được trên nền tường tối */}
+            <div style={{ background: 'var(--paper2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--line)', marginBottom: '16px' }}>
               <div className="row" style={{ gap: '12px', alignItems: 'center' }}>
                 <div
                   style={{
@@ -1853,7 +1840,7 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
                   <div className="muted" style={{ fontSize: '13px' }}>@{selectedUserDetail.username} · {selectedUserDetail.email}</div>
                   <div style={{ marginTop: '4px' }}>
                     <span className="badge b-priv" style={{ fontSize: '11px' }}>
-                      {language === 'en' ? 'Role' : 'Vai trò'}: {selectedUserDetail.role}
+                      {language === 'en' ? 'Role' : 'Vai trò'}: {ROLE_LABELS[language]?.[selectedUserDetail.role] || selectedUserDetail.role}
                     </span>{' '}
                     <span className={`badge ${selectedUserDetail.is_active ? 'b-ok' : 'b-wait'}`} style={{ fontSize: '11px' }}>
                       {selectedUserDetail.is_active
@@ -1926,7 +1913,7 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
             }}
           >
             <span className="x" onClick={() => setDeletingUser(null)} role="button" tabIndex={0}>
-              &times;
+              <Icon name="x" size={22} />
             </span>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -2011,7 +1998,7 @@ export function OwnerDashboardPage({ onNavigate, onOpenNotifications, onOpenThem
               role="button"
               tabIndex={0}
             >
-              &times;
+              <Icon name="x" size={22} />
             </span>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

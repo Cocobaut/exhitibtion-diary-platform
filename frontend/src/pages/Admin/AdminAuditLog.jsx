@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Icon } from '../../components/common/Icons';
 import { adminStudioService } from '../../services/adminStudioService';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function AdminAuditLog({ triggerToast }) {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const [logs, setLogs] = useState([]);
-  const [totalLogs, setTotalLogs] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
 
   // Responsive mode detection: Computer (> 1024px) vs Tablet Portrait / Mobile Landscape / Mobile Portrait (<= 1024px)
@@ -39,13 +38,12 @@ export function AdminAuditLog({ triggerToast }) {
 
   // Initialize reason when modal opens or language changes
   useEffect(() => {
-    if (!actionReason) {
-      setActionReason(
-        language === 'en'
-          ? 'Distributing content that violates community standards'
-          : 'Phát tán nội dung vi phạm tiêu chuẩn cộng đồng'
-      );
-    }
+    setActionReason((prev) =>
+      prev ||
+      (language === 'en'
+        ? 'Distributing content that violates community standards'
+        : 'Phát tán nội dung vi phạm tiêu chuẩn cộng đồng')
+    );
   }, [language]);
 
   // Action display mapping
@@ -75,7 +73,6 @@ export function AdminAuditLog({ triggerToast }) {
 
       const data = res?.data || res;
       setLogs(data?.items || []);
-      setTotalLogs(data?.pagination?.total_items ?? data?.items?.length ?? 0);
     } catch (err) {
       console.warn('Could not load audit logs:', err);
     } finally {
@@ -533,7 +530,7 @@ export function AdminAuditLog({ triggerToast }) {
             }}
           >
             <span className="x" onClick={() => setUserModalOpen(false)} role="button" tabIndex={0}>
-              &times;
+              <Icon name="x" size={22} />
             </span>
 
             <h2 className="serif" style={{ fontSize: isComputerMode ? '22px' : '18px', fontWeight: 600, margin: '0 0 4px', paddingRight: '28px' }}>

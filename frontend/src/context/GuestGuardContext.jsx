@@ -1,10 +1,10 @@
-import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
-import { useAuth } from './AuthContext';
+import React, { useState, useCallback, useRef } from 'react';
+import { useAuth } from './useAuth';
+import { GuestGuardContext } from './useGuestGuard';
 import { LoginModal } from '../components/overlays/LoginModal';
 
-const GuestGuardContext = createContext(null);
 
-export function GuestGuardProvider({ children, onNavigateToLogin }) {
+export function GuestGuardProvider({ children }) {
   const { isAuthenticated, isGuest } = useAuth();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [activeFeature, setActiveFeature] = useState('');
@@ -68,7 +68,7 @@ export function GuestGuardProvider({ children, onNavigateToLogin }) {
   );
 
   const handleLoginSuccess = useCallback(
-    (authData) => {
+    () => {
       setIsLoginOpen(false);
       triggerToast('✦ Đăng nhập thành công! Chào mừng bạn bước vào bảo tàng.');
       if (pendingActionRef.current) {
@@ -140,12 +140,4 @@ export function GuestGuardProvider({ children, onNavigateToLogin }) {
   );
 }
 
-export function useGuestGuard() {
-  const context = useContext(GuestGuardContext);
-  if (!context) {
-    throw new Error('useGuestGuard must be used within a GuestGuardProvider');
-  }
-  return context;
-}
 
-export default GuestGuardContext;

@@ -7,8 +7,15 @@ import { AiModerationModal } from '../../components/Admin/AiModerationModal';
 import { AiImagePromptModal } from '../../components/Admin/AiImagePromptModal';
 import { extractModerationFields } from '../../utils/aiModerationParser';
 
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
+
+const LEAF_CATEGORIES = [
+  { key: 'ENCOURAGEMENT', labelVi: 'Khích lệ, kiên trì (Vàng)', labelEn: 'Encouragement (Gold)', color: '#FFD700' },
+  { key: 'HEALING', labelVi: 'Chữa lành, bình an (Xanh lá)', labelEn: 'Healing (Green)', color: '#98FB98' },
+  { key: 'GRATITUDE', labelVi: 'Cảm ơn, trân trọng (Hồng)', labelEn: 'Gratitude (Pink)', color: '#FFB6C1' },
+  { key: 'PERSPECTIVE', labelVi: 'Góc nhìn cuộc sống (Xanh lam)', labelEn: 'Perspective (Sky Blue)', color: '#87CEFA' },
+];
 
 export function AdminPending({
   roomId = 1,
@@ -46,14 +53,7 @@ export function AdminPending({
   const [validationErrors, setValidationErrors] = useState({});
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
 
-  const LEAF_CATEGORIES = [
-    { key: 'ENCOURAGEMENT', labelVi: 'Khích lệ, kiên trì (Vàng)', labelEn: 'Encouragement (Gold)', color: '#FFD700' },
-    { key: 'HEALING', labelVi: 'Chữa lành, bình an (Xanh lá)', labelEn: 'Healing (Green)', color: '#98FB98' },
-    { key: 'GRATITUDE', labelVi: 'Cảm ơn, trân trọng (Hồng)', labelEn: 'Gratitude (Pink)', color: '#FFB6C1' },
-    { key: 'PERSPECTIVE', labelVi: 'Góc nhìn cuộc sống (Xanh lam)', labelEn: 'Perspective (Sky Blue)', color: '#87CEFA' },
-  ];
 
   // AI Copilot states
   const [isAnalyzingAi, setIsAnalyzingAi] = useState(false);
@@ -82,7 +82,6 @@ export function AdminPending({
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
-    setErrorMessage('');
 
     adminRoomService
       .getPendingArtworks(roomId, { sort: sortOrder, limit: 50 })
@@ -151,7 +150,6 @@ export function AdminPending({
       setColorCode(currentItem.color_code || matchedCat?.color || '#FFD700');
 
       setValidationErrors({});
-      setErrorMessage('');
     } else {
       setAuthorDisplayName('');
       setTitleVi('');
@@ -175,7 +173,6 @@ export function AdminPending({
     if (!file) return;
 
     setIsUploadingImage(true);
-    setErrorMessage('');
     try {
       const res = await adminRoomService.uploadArtworkImage(roomId, file);
       const url = res?.media_url || res?.data?.media_url;
@@ -202,11 +199,7 @@ export function AdminPending({
         (language === 'en'
           ? 'Failed to upload artwork image. Please check file size.'
           : 'Không thể tải ảnh minh họa lên. Vui lòng kiểm tra lại kích thước file.');
-      if (triggerToast) {
-        triggerToast(msg);
-      } else {
-        setErrorMessage(msg);
-      }
+      triggerToast(msg);
     } finally {
       setIsUploadingImage(false);
       if (e?.target) {
@@ -218,7 +211,6 @@ export function AdminPending({
   const handleAnalyzeWithAi = async () => {
     if (!currentItem) return;
     setIsAnalyzingAi(true);
-    setErrorMessage('');
     try {
       const fullContent = [
         titleVi ? `Tiêu đề (VI): ${titleVi}` : '',
@@ -249,11 +241,7 @@ export function AdminPending({
         (language === 'en'
           ? 'Unable to call AI Copilot service. Please check Owner AI configuration.'
           : 'Chưa gọi được trợ lý AI. Hãy nhờ Chủ sở hữu kiểm tra phần cấu hình AI.');
-      if (triggerToast) {
-        triggerToast(`[AI Copilot] ${errMsg}`);
-      } else {
-        setErrorMessage(`[AI Copilot] ${errMsg}`);
-      }
+      triggerToast(`[AI Copilot] ${errMsg}`);
     } finally {
       setIsAnalyzingAi(false);
     }
@@ -262,7 +250,6 @@ export function AdminPending({
   const handleTranslateWithAi = async () => {
     if (!currentItem) return;
     setIsTranslatingAi(true);
-    setErrorMessage('');
     const sourceLang = currentItem.original_language === 'en' ? 'en' : 'vi';
     const targetLang = sourceLang === 'en' ? 'vi' : 'en';
 
@@ -275,8 +262,7 @@ export function AdminPending({
       const emptyMsg = language === 'en'
         ? 'Please enter content before translating.'
         : 'Vui lòng nhập nội dung trước khi bấm dịch AI.';
-      if (triggerToast) triggerToast(emptyMsg);
-      else setErrorMessage(emptyMsg);
+      triggerToast(emptyMsg);
       setIsTranslatingAi(false);
       return;
     }
@@ -316,11 +302,7 @@ export function AdminPending({
       const successMsg = language === 'en'
         ? '✦ Translated successfully, please review'
         : '✦ Dịch thành công, vui lòng xem lại';
-      if (triggerToast) {
-        triggerToast(successMsg);
-      } else {
-        setErrorMessage('');
-      }
+      triggerToast(successMsg);
     } catch (err) {
       console.error('Lỗi khi dịch bằng AI:', err);
       const errMsg =
@@ -331,11 +313,7 @@ export function AdminPending({
       const fullError = language === 'en'
         ? `Translation failed: ${errMsg}`
         : `Dịch không thành công: ${errMsg}`;
-      if (triggerToast) {
-        triggerToast(fullError);
-      } else {
-        setErrorMessage(fullError);
-      }
+      triggerToast(fullError);
     } finally {
       setIsTranslatingAi(false);
     }
@@ -384,7 +362,6 @@ export function AdminPending({
   // Mở luồng tạo ảnh 2 bước: Nội dung chi tiết → Xác nhận prompt → Copy / Tạo ảnh bằng AI
   const handleGenerateAiImage = () => {
     if (!currentItem) return;
-    setErrorMessage('');
     setImagePromptModalOpen(true);
   };
 
@@ -399,7 +376,6 @@ export function AdminPending({
 
   const handleApprove = async () => {
     if (!currentItem) return;
-    setErrorMessage('');
 
     // Kiểm tra tính đầy đủ bắt buộc (Admin là chốt chặn cuối cùng trước khi public)
     const errors = {};
@@ -451,11 +427,7 @@ export function AdminPending({
       const reqMsg = language === 'en'
         ? `⚠️ Missing ${totalMissing} required field(s). Admin is the final checkpoint before public exhibition. Please complete all fields marked with (*). You can use "AI Translate" to auto-translate.`
         : `⚠️ Còn ${totalMissing} ô thông tin bắt buộc bị để trống. Ban quản trị là nơi kiểm duyệt cuối cùng trước khi public. Vui lòng điền đủ các ô có dấu (*). Bạn có thể dùng nút "Dịch AI" để tự động điền tiếng Anh.`;
-      if (triggerToast) {
-        triggerToast(reqMsg);
-      } else {
-        setErrorMessage(reqMsg);
-      }
+      triggerToast(reqMsg);
       return;
     }
 
@@ -504,11 +476,7 @@ export function AdminPending({
         (language === 'en'
           ? 'Could not approve artwork at this time.'
           : 'Không thể phê duyệt tác phẩm lúc này.');
-      if (triggerToast) {
-        triggerToast(`Lỗi: ${apiMsg}`);
-      } else {
-        setErrorMessage(apiMsg);
-      }
+      triggerToast(`Lỗi: ${apiMsg}`);
     } finally {
       setIsApproving(false);
     }

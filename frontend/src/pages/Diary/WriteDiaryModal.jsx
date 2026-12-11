@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Icon } from '../../components/common/Icons';
 import { diaryService } from '../../services/diaryService';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 
 export function WriteDiaryModal({ isOpen, onClose, onSave, editData = null }) {
   const { user } = useAuth();
@@ -248,7 +248,7 @@ export function WriteDiaryModal({ isOpen, onClose, onSave, editData = null }) {
           <div className="fieldl">{language === 'en' ? 'Content' : 'Nội dung'}</div>
 
           <textarea
-            className="inp area focus"
+            className="inp area"
             placeholder={
               language === 'en'
                 ? 'Write about what happened today or share your thoughts...'
@@ -360,7 +360,7 @@ export function WriteDiaryModal({ isOpen, onClose, onSave, editData = null }) {
 
           <div style={{ marginTop: '12px' }}>
             <div className="fieldl" style={{ marginTop: 0 }}>
-              <span>{language === 'en' ? 'Author Pen Name' : 'Bút danh tác giả'}</span>
+              {language === 'en' ? 'Author Pen Name' : 'Bút danh tác giả'}
               <span style={{ fontSize: '11.5px', color: 'var(--ink2)' }}>
                 {language === 'en' ? '(from profile)' : '(từ hồ sơ)'}
               </span>

@@ -392,6 +392,7 @@ p {
   color: var(--onw);
   font-size: 14.5px;
   width: 100%;
+  text-overflow: ellipsis;
 }
 
 .search input::placeholder {
@@ -709,7 +710,6 @@ p {
   text-transform: none;
   font-weight: 400;
 }
-
 .inp {
   background: #FFFDF9;
   border: 1px solid var(--line);
@@ -718,6 +718,7 @@ p {
   font-size: 15.5px;
   color: var(--ink);
   width: 100%;
+  text-overflow: ellipsis;
 }
 
 .inp.area {
@@ -727,7 +728,7 @@ p {
   resize: vertical;
 }
 
-.inp.focus, .inp:focus {
+.inp:focus {
   outline: none;
   border-color: var(--acc);
   box-shadow: 0 0 0 3px rgba(161, 52, 44, 0.12);
@@ -856,7 +857,15 @@ p {
 .b-ok { background: #DDEBD8; color: #2F5A2B; }
 .b-no { background: #F6DCD7; color: #8E2A22; }
 .b-priv { background: #E6E1EE; color: #4C4170; }
+.b-blue { background: #DCE6F2; color: #2D4A6B; }
 .b-arch { background: #E7E2DA; color: #5C524A; }
+
+/* Nút bị khóa phải trông khác nút bấm được, nếu không người dùng tưởng nút hỏng */
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: grayscale(40%);
+}
 
 /* Bespoke Museum Scrollbar & Room 1 Gallery */
 .custom-scrollbar,
@@ -3862,8 +3871,29 @@ mark.search-keyword-highlight {
     letter-spacing: 0.12em !important;
   }
 
+  /* Tên phòng dài như "Triển lãm Hành trình" xuống dòng thay vì bị cắt thành "Hàn..." */
   .top .room-tag b {
     font-size: 19px !important;
+    white-space: normal !important;
+  }
+
+  /* Nhãn nhỏ như "KHÔNG GIAN RIÊNG" giữ một dòng; tên phòng bên dưới mới là phần được xuống dòng */
+  .top .room-tag small {
+    display: block !important;
+    white-space: nowrap !important;
+    letter-spacing: 0.9px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Thẻ Hòm thư: nhãn chủ đề giữ một dòng, dòng mô tả bên cạnh mới là phần được xuống dòng */
+  .mailbox-notebook-count,
+  .mailbox-card-header .mailbox-topic-badge {
+    white-space: nowrap !important;
+  }
+  .mailbox-card-header > .row {
+    flex-wrap: wrap !important;
+    row-gap: 4px !important;
   }
 
   /* Sub-header row: Căn ngang 1 dòng tuyệt đối, KHÔNG BAO GIỜ xuống dòng (nowrap) */
@@ -3940,6 +3970,16 @@ mark.search-keyword-highlight {
     font-size: 12px !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
+  }
+
+  /* Nhật ký có hai dropdown nên trên điện thoại nút viết phải xuống dòng mới đủ chỗ */
+  .diary-chips-row {
+    flex-wrap: wrap !important;
+    row-gap: 8px !important;
+  }
+
+  .diary-chips-row .diary-btn-write {
+    margin-left: auto !important;
   }
 
   @media (max-width: 380px) {

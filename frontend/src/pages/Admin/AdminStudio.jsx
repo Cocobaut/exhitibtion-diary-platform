@@ -4,7 +4,7 @@ import { Icon } from '../../components/common/Icons';
 import { AiTranslateButton } from '../../components/Admin/AiTranslateButton';
 import { adminStudioService } from '../../services/adminStudioService';
 import { adminRoomService } from '../../services/adminRoomService';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function AdminStudio({ triggerToast, onPublished }) {
   const { t, language } = useLanguage();

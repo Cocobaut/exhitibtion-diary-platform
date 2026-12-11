@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Icon } from '../common/Icons';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage } from '../../context/useLanguage';
 import { notificationService } from '../../services/notificationService';
 
 export function TopNav({
@@ -19,8 +19,8 @@ export function TopNav({
   onOpenThemeModal,
   rightAddon,
 }) {
-  const { isAuthenticated, isGuest } = useAuth();
-  const { guardAction, openLoginModal } = useGuestGuard();
+  const { isAuthenticated } = useAuth();
+  const { guardAction } = useGuestGuard();
   const { language, setLanguage, t } = useLanguage();
   const [unreadCount, setUnreadCount] = useState(propUnreadCount ?? 0);
 

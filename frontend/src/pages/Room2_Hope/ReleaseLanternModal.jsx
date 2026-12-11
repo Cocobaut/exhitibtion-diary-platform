@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Icon } from '../../components/common/Icons';
-import { SYM, SYM_KEYS } from '../../data/mockData';
-import { poly } from './LanternSky';
+import { SYM, SYM_KEYS } from '../../data/constants';
+import { poly } from '../../utils/svgPaths';
 import { room2Service } from '../../services/room2Service';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 
 export function ReleaseLanternModal({ isOpen, onClose, onRelease }) {
   const { user } = useAuth();
@@ -221,7 +221,7 @@ export function ReleaseLanternModal({ isOpen, onClose, onRelease }) {
 
           <div className="fieldl">{language === 'en' ? 'Your letter' : 'Lá thư'}</div>
           <textarea
-            className="inp area focus"
+            className="inp area"
             style={{ minHeight: '180px' }}
             placeholder={language === 'en'
               ? 'Thoughts, promises, or things you want to share with your future self...'
@@ -233,7 +233,7 @@ export function ReleaseLanternModal({ isOpen, onClose, onRelease }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '6px' }}>
             <div>
               <div className="fieldl">
-                <span>{language === 'en' ? 'Shown as' : 'Tên hiển thị'}</span>
+                {language === 'en' ? 'Shown as' : 'Tên hiển thị'}
                 <span style={{ fontSize: '12px', color: 'var(--ink2)' }}>
                   {language === 'en' ? '(from your profile)' : '(lấy từ hồ sơ)'}
                 </span>
@@ -444,7 +444,7 @@ export function ReleaseLanternModal({ isOpen, onClose, onRelease }) {
               <Icon name="r2" size={17} />
               {isSubmitting
                 ? (language === 'en' ? 'Releasing...' : 'Đang thả...')
-                : (language === 'en' ? '✦ Release Lantern' : '✦ Thả lồng đèn')}
+                : (language === 'en' ? 'Release Lantern' : 'Thả lồng đèn')}
             </button>
           </div>
         </div>

@@ -15,7 +15,7 @@ export function HighlightText({ text, query = '', className = '' }) {
   // Chuẩn hóa các biến thể thẻ em (HTML escaped, dấu gạch chéo ngược <\em>) về chuẩn <em>...</em>
   str = str
     .replace(/&lt;em&gt;/gi, '<em>')
-    .replace(/&lt;[\/\\]em&gt;/gi, '</em>')
+    .replace(/&lt;[/\\]em&gt;/gi, '</em>')
     .replace(/<\\em>/gi, '</em>');
 
   const cleanQ = (query || '').trim();

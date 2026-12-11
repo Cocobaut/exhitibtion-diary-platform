@@ -1,10 +1,8 @@
 import React, { useId, useState, useEffect, useRef, useMemo } from 'react';
 import { rng, f } from '../../utils/rng';
-import { SYM, SYM_KEYS } from '../../data/mockData';
+import { SYM, SYM_KEYS } from '../../data/constants';
+import { poly } from '../../utils/svgPaths';
 
-export function poly(pts) {
-  return "M" + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L");
-}
 
 export function SingleLantern({
   x,
@@ -15,8 +13,6 @@ export function SingleLantern({
   color,
   op = 1,
   isMine = false,
-  isOpened = false,
-  isLocked = false,
   activeFilter = 'all',
   isSearchActive = false,
   isSearchMatch = false,
@@ -79,7 +75,6 @@ export function SingleLantern({
     setIsDragging(true);
 
     const onPointerMove = (moveEvent) => {
-      const curX = moveEvent.touches ? moveEvent.touches[0].clientX : moveEvent.clientX;
       const curY = moveEvent.touches ? moveEvent.touches[0].clientY : moveEvent.clientY;
       const diffY = curY - startYRef.current;
 
@@ -331,10 +326,7 @@ export function LanternSky({
   activeFilter = 'all',
   matchedLanternIds = new Set(),
   isSearchActive = false,
-  searchQuery = '',
   onOpenLandedModal,
-  // Khi đang tìm kiếm thì tắt lồng đèn trang trí để chỉ còn kết quả thật
-  showAmbient = true,
 }) {
   const compId = useId().replace(/:/g, '');
 
@@ -355,7 +347,6 @@ export function LanternSky({
   }, []);
 
   const isCompact = viewport.width <= 1024;
-  const vbHeight = 900;
   const vbWidth = isCompact
     ? Math.max(360, Math.round(900 * (viewport.width / Math.max(300, viewport.height))))
     : 1364;

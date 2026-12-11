@@ -1,6 +1,6 @@
 import React from 'react';
-import { RX } from '../../data/mockData';
-import { useLanguage } from '../../context/LanguageContext';
+import { RX } from '../../data/constants';
+import { useLanguage } from '../../context/useLanguage';
 
 export function ReactionIcon({ type, size = 22, className = '' }) {
   const r = RX[type];

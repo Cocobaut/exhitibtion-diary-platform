@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Icon } from '../common/Icons';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage } from '../../context/useLanguage';
 import { authService } from '../../services/authService';
 import { AccountSettingsModal } from '../../pages/Profile/AccountSettingsModal';
 
@@ -12,7 +12,6 @@ export function MobileBottomNav({
   isAdmin = false,
   user = null,
   onOpenMailbox,
-  onOpenNotifications,
   onOpenThemeModal,
 }) {
   const { logout, isAuthenticated, isGuest, user: authUser } = useAuth();
@@ -100,12 +99,12 @@ export function MobileBottomNav({
           );
         })}
 
-        {/* Nút 6: Function (Drawer) */}
+        {/* Nút 6: Thêm (Drawer) */}
         <button
           type="button"
           className={`mobile-bottom-nav-item ${isDrawerOpen ? 'active' : ''}`}
           onClick={() => setIsDrawerOpen((prev) => !prev)}
-          title="Function"
+          title={t('nav_more')}
         >
           <div
             style={{
@@ -123,7 +122,7 @@ export function MobileBottomNav({
             <span style={{ fontSize: '13px', fontWeight: 'bold' }}>✦</span>
           </div>
           <span className="mobile-nav-label" style={{ fontSize: '10px', marginTop: '2px' }}>
-            Function
+            {t('nav_more')}
           </span>
         </button>
       </nav>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Painting } from '../../components/common/Painting';
 import { ReactionStack, ReactionPicker } from '../../components/common/Reactions';
 import { Icon } from '../../components/common/Icons';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 import { HighlightText } from '../../components/common/HighlightText';
 
 export function ArtworkCard({ artwork, index, onClick, onSelectReaction, searchQuery = '' }) {

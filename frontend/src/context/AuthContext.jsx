@@ -1,11 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { AuthContext } from './useAuth';
 import { userService } from '../services/userService';
 
-const AuthContext = createContext(null);
 
 export const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 giờ tính bằng mili-giây
 
-export const STORAGE_KEYS = {
+const STORAGE_KEYS = {
   TOKEN: 'access_token',
   USER_INFO: 'user_info',
   LOGIN_TIME: 'auth_login_time',
@@ -15,7 +15,7 @@ export const STORAGE_KEYS = {
 /**
  * Kiểm tra xem phiên đăng nhập hiện tại đã vượt quá thời hạn 24 giờ hay chưa
  */
-export function isSessionExpired() {
+function isSessionExpired() {
   try {
     const loginTime = sessionStorage.getItem(STORAGE_KEYS.LOGIN_TIME);
     if (!loginTime) return false;
@@ -29,7 +29,7 @@ export function isSessionExpired() {
 /**
  * Xóa toàn bộ dữ liệu xác thực trong sessionStorage (và dọn dẹp localStorage cũ)
  */
-export function clearAuthStorage() {
+function clearAuthStorage() {
   try {
     sessionStorage.removeItem(STORAGE_KEYS.TOKEN);
     sessionStorage.removeItem(STORAGE_KEYS.USER_INFO);
@@ -303,12 +303,4 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-}
 
-export default AuthContext;

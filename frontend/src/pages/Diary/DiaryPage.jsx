@@ -3,7 +3,7 @@ import { Icon } from '../../components/common/Icons';
 import { CustomFilterDropdown } from '../../components/common/CustomFilterDropdown';
 import { DiaryPersonal } from './DiaryPersonal';
 import { WriteDiaryModal } from './WriteDiaryModal';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 export function DiaryPage({
   onOpenNotifications,
@@ -11,7 +11,7 @@ export function DiaryPage({
   initialDiaryTarget = null,
   onClearInitialDiary,
 }) {
-  const { language, setLanguage, original, t } = useLanguage();
+  const { language, setLanguage, original } = useLanguage();
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [filterScope, setFilterScope] = useState('all'); // 'all', 'private', 'public'
@@ -136,7 +136,7 @@ export function DiaryPage({
       </div>
 
       {/* Sub-header row under room title */}
-      <div className="chips-row">
+      <div className="chips-row diary-chips-row">
         {/* Desktop Chips */}
         <div className="chips desktop-only-chips">
           <span

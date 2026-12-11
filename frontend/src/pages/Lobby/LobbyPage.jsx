@@ -9,9 +9,9 @@ import {
 } from './LobbyScene';
 import { LobbyDustMotes } from './LobbyDustMotes';
 import { LobbyBubbleNav } from './LobbyBubbleNav';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage } from '../../context/useLanguage';
 
 export function LobbyPage({
   onNavigate,

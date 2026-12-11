@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Logo } from '../common/Logo';
 import { authService } from '../../services/authService';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 import { RegisterModal } from '../../pages/Auth/RegisterModal';
 import { ForgotPasswordModal } from '../../pages/Auth/ForgotPasswordModal';
 

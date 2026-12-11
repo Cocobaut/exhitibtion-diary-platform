@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { aiCopilotService } from '../../services/aiCopilotService';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 /**
  * Nhờ AI dịch nháp bản gốc sang ngôn ngữ còn lại rồi điền vào ô bản dịch.

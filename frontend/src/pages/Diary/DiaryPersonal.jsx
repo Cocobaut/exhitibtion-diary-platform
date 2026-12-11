@@ -2,8 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Painting } from '../../components/common/Painting';
 import { Icon } from '../../components/common/Icons';
 import { diaryService } from '../../services/diaryService';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
+import { useLatest } from '../../hooks/useLatest';
 
 export const DiaryPersonal = React.forwardRef(function DiaryPersonal(
   {
@@ -18,11 +18,9 @@ export const DiaryPersonal = React.forwardRef(function DiaryPersonal(
   },
   ref
 ) {
-  const { user } = useAuth();
   const { language, original } = useLanguage();
 
   const [entries, setEntries] = useState([]);
-  const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const PAGE_LIMIT = 15;
@@ -66,7 +64,6 @@ export const DiaryPersonal = React.forwardRef(function DiaryPersonal(
     isFetchingRef.current = true;
     setIsLoadingList(true);
     pageRef.current = 1;
-    setPage(1);
     hasMoreRef.current = false;
     setHasMore(false);
     try {
@@ -136,7 +133,6 @@ export const DiaryPersonal = React.forwardRef(function DiaryPersonal(
           return updatedList;
         });
         pageRef.current = nextPage;
-        setPage(nextPage);
         const more = newItems.length >= PAGE_LIMIT;
         hasMoreRef.current = more;
         setHasMore(more);
@@ -241,6 +237,8 @@ export const DiaryPersonal = React.forwardRef(function DiaryPersonal(
   const activeEntry = selectedIdx !== null ? (entries[selectedIdx] || null) : null;
 
   // Load detail of active entry
+  // Chỉ tải lại khi đổi sang nhật ký khác (theo id), không phải mỗi lần danh sách làm mới object
+  const activeEntryRef = useLatest(activeEntry);
   useEffect(() => {
     if (!activeEntry?.id) {
       setActiveDetail(null);
@@ -258,7 +256,7 @@ export const DiaryPersonal = React.forwardRef(function DiaryPersonal(
       })
       .catch((err) => {
         console.warn('Could not load diary detail, using list item:', err);
-        if (isMounted) setActiveDetail(activeEntry);
+        if (isMounted) setActiveDetail(activeEntryRef.current);
       })
       .finally(() => {
         if (isMounted) setIsLoadingDetail(false);
@@ -267,7 +265,7 @@ export const DiaryPersonal = React.forwardRef(function DiaryPersonal(
     return () => {
       isMounted = false;
     };
-  }, [activeEntry?.id]);
+  }, [activeEntry?.id, activeEntryRef]);
 
   const handleDelete = async () => {
     if (!confirmDeleteId) return;
@@ -367,9 +365,9 @@ export const DiaryPersonal = React.forwardRef(function DiaryPersonal(
             }}
           >
             {language === 'en' ? (
-              <>No diary entries yet. Click <b>"✦ New Entry"</b> to capture today’s moment</>
+              <>No diary entries yet. Click <b>&ldquo;✦ New Entry&rdquo;</b> to capture today’s moment</>
             ) : (
-              <>Chưa có trang nhật ký nào. Bấm <b>"✦ Viết nhật ký mới"</b> để lưu giữ khoảnh khắc hôm nay</>
+              <>Chưa có trang nhật ký nào. Bấm <b>&ldquo;✦ Viết nhật ký mới&rdquo;</b> để lưu giữ khoảnh khắc hôm nay</>
             )}
           </div>
         )}

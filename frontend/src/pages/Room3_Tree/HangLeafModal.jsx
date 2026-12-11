@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Icon } from '../../components/common/Icons';
-import { leafPath } from './WishTree';
+import { leafPath } from '../../utils/svgPaths';
 import { room3Service, CATEGORY_MAP } from '../../services/room3Service';
-import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 
 export function HangLeafModal({ isOpen, onClose, onHangLeaf }) {
   const { user } = useAuth();
@@ -176,7 +176,7 @@ export function HangLeafModal({ isOpen, onClose, onHangLeaf }) {
             {language === 'en' ? 'Message' : 'Lời nhắn'} <span>{message.length} / 280</span>
           </div>
           <textarea
-            className="inp area focus"
+            className="inp area"
             style={{ minHeight: '110px', fontFamily: 'var(--hand)', fontSize: '20px' }}
             placeholder={language === 'en' ? 'E.g., You don’t have to be fast, just don’t stop.' : 'Ví dụ: Bạn không cần nhanh, chỉ cần đừng dừng lại.'}
             value={message}
@@ -186,7 +186,7 @@ export function HangLeafModal({ isOpen, onClose, onHangLeaf }) {
 
           <div style={{ marginTop: '12px' }}>
             <div className="fieldl">
-              <span>{language === 'en' ? 'Shown as' : 'Tên hiển thị'}</span>
+              {language === 'en' ? 'Shown as' : 'Tên hiển thị'}
               <span style={{ fontSize: '12px', color: 'var(--ink2)' }}>
                 {language === 'en' ? '(from your profile)' : '(lấy từ hồ sơ)'}
               </span>

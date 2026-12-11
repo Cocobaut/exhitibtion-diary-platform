@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { aiCopilotService } from '../../services/aiCopilotService';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/useLanguage';
 
 /**
  * Luồng tạo ảnh bằng AI 2 bước (Human-in-the-loop):

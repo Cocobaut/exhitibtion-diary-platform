@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Icon } from '../../components/common/Icons';
 import { ReactionButton } from '../../components/common/Reactions';
-import { leafPath } from './WishTree';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage, useTranslationToggle } from '../../context/LanguageContext';
+import { leafPath } from '../../utils/svgPaths';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage, useTranslationToggle } from '../../context/useLanguage';
 import { TranslationToggle } from '../../components/common/TranslationToggle';
 import { room3Service, toFrontendCategory, CATEGORY_MAP } from '../../services/room3Service';
 import { HighlightText } from '../../components/common/HighlightText';
+import { useLatest } from '../../hooks/useLatest';
 
 export function ReadLeafModal({
   isOpen,
@@ -18,7 +18,6 @@ export function ReadLeafModal({
   onSaveToNotebook,
   notebookItems = [],
 }) {
-  const { user } = useAuth();
   const { guardAction } = useGuestGuard();
   const { original, language } = useLanguage();
 
@@ -40,10 +39,13 @@ export function ReadLeafModal({
   const [isTogglingEnergy, setIsTogglingEnergy] = useState(false);
   const [isTogglingHeart, setIsTogglingHeart] = useState(false);
 
+  // Sổ tay đổi (vd vừa lưu lá) không được tải lại chi tiết lá, chỉ cần trạng thái lúc mở
+  const notebookItemsRef = useLatest(notebookItems);
   useEffect(() => {
     if (!isOpen || !leafData) return;
 
     let isMounted = true;
+    const notebookItems = notebookItemsRef.current;
     setLeaf(leafData);
 
     const initialSaved = Boolean(
@@ -97,7 +99,7 @@ export function ReadLeafModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, leafData]);
+  }, [isOpen, leafData, notebookItemsRef]);
 
   if (!isOpen) return null;
 
@@ -138,19 +140,8 @@ export function ReadLeafModal({
   const handleToggleAction = async (actionType) => {
     guardAction(
       async () => {
-        if (!currentLeaf?.id) {
-          // Mock toggle fallback
-          if (actionType === 'ENERGY') {
-            const next = !hasEnergized;
-            setHasEnergized(next);
-            setEnergyCount((prev) => (next ? prev + 1 : Math.max(0, prev - 1)));
-          } else {
-            const next = !hasHearted;
-            setHasHearted(next);
-            setHeartCount((prev) => (next ? prev + 1 : Math.max(0, prev - 1)));
-          }
-          return;
-        }
+        // Lá chưa có id thì không có gì để lưu lên server
+        if (!currentLeaf?.id) return;
 
         const isHeart = actionType === 'HEART';
         if (isHeart) {

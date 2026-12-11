@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme } from '../../context/useTheme';
 
 /**
  * LobbyDustMotes: Museum Light Dust Motes (Hạt bụi ánh sáng bảo tàng).

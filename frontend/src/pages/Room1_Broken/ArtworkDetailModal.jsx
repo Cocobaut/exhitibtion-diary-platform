@@ -2,12 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Painting } from '../../components/common/Painting';
 import { ReactionButton } from '../../components/common/Reactions';
 import { Icon } from '../../components/common/Icons';
-import { useAuth } from '../../context/AuthContext';
-import { useGuestGuard } from '../../context/GuestGuardContext';
-import { useLanguage, useTranslationToggle } from '../../context/LanguageContext';
+import { useGuestGuard } from '../../context/useGuestGuard';
+import { useLanguage, useTranslationToggle } from '../../context/useLanguage';
 import { TranslationToggle } from '../../components/common/TranslationToggle';
 import { HighlightText } from '../../components/common/HighlightText';
 import { room1Service } from '../../services/room1Service';
+import { useLatest } from '../../hooks/useLatest';
 
 export function ArtworkDetailModal({
   isOpen,
@@ -18,9 +18,8 @@ export function ArtworkDetailModal({
   notebookItems = [],
   searchQuery = '',
 }) {
-  const { isAuthenticated } = useAuth();
   const { guardAction } = useGuestGuard();
-  const { original, language, t } = useLanguage();
+  const { original, language } = useLanguage();
   const [detail, setDetail] = useState(artwork);
   const tr = useTranslationToggle(detail || artwork, ['title', 'short_content', 'content']);
   const [isLoading, setIsLoading] = useState(false);
@@ -41,7 +40,10 @@ export function ArtworkDetailModal({
   });
 
   // Tải chi tiết đầy đủ của tác phẩm từ API (kèm tự động tăng view_count nguyên tử)
+  const latestRef = useLatest({ artwork, notebookItems });
   useEffect(() => {
+    // Chỉ chạy lại khi mở hoặc đổi tác phẩm (theo id), tránh tăng lượt xem mỗi lần cha render lại
+    const { artwork, notebookItems } = latestRef.current;
     if (!isOpen || !artwork?.id) return;
 
     setDetail(artwork);
@@ -96,7 +98,7 @@ export function ArtworkDetailModal({
     };
 
     fetchDetail();
-  }, [isOpen, artwork?.id]);
+  }, [isOpen, artwork?.id, latestRef]);
 
   if (!isOpen || !artwork) return null;
 
